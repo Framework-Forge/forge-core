@@ -42,7 +42,7 @@ network('QBCore:Client:OnPlayerLoaded', function()
         native.Wait(0)
     end
 
-    local motd = native.GetConvar('qbx:motd', '')
+    local motd = native.GetConvar('forge:motd', native.GetConvar('qbx:motd', ''))
     if motd ~= '' then
         -- exports.chat:addMessage({ template = motd })
     end

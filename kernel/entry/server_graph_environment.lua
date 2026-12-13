@@ -21,8 +21,8 @@ return function(foundation,support,ports)
   local n=execution.Bind({'GetConvar','GetConvarInt','GetCurrentResourceName','vec4','GetPlayerRoutingBucket'})
   api.Shared=seed.Registry.Require('kernel.config.shared')({vec4=n.vec4})
   local codec=assert(seed.IO.Codec)
-  api.Settings={maxJobs=n.GetConvarInt('qbx:max_jobs_per_player',1),maxGangs=n.GetConvarInt('qbx:max_gangs_per_player',1),
-   setJobReplaces=n.GetConvar('qbx:setjob_replaces','true')=='true',setGangReplaces=n.GetConvar('qbx:setgang_replaces','true')=='true',
+  api.Settings={maxJobs=n.GetConvarInt('forge:maxJobsPerPlayer', n.GetConvarInt('qbx:max_jobs_per_player',1)),maxGangs=n.GetConvarInt('forge:maxGangsPerPlayer', n.GetConvarInt('qbx:max_gangs_per_player',1)),
+   setJobReplaces=n.GetConvar('forge:setJobReplaces', n.GetConvar('qbx:setjob_replaces','true'))=='true',setGangReplaces=n.GetConvar('forge:setGangReplaces', n.GetConvar('qbx:setgang_replaces','true'))=='true',
    accounts=codec.decode(n.GetConvar('inventory:accounts','["money"]'))}
   assert(type(api.Settings.accounts)=='table','inventory accounts JSON must be a table')
   -- Forge: sem statebag/GlobalState. O estado global (PVPEnabled, PlayerCount, MaxPlayers) fica numa

@@ -41,7 +41,7 @@ return function(ports)
             end
             
             ---@type 'strict'|'relaxed'|'inactive'
-            local bucketLockDownMode = native.GetConvar('qbx:bucketlockdownmode', 'inactive')
+            local bucketLockDownMode = native.GetConvar('forge:bucketLockdownMode', native.GetConvar('qbx:bucketlockdownmode', 'inactive'))
             native.SetRoutingBucketEntityLockdownMode(0, bucketLockDownMode)
             
             

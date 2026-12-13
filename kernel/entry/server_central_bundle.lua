@@ -22,7 +22,7 @@ return function(f,s,v,library,integrations,ports)
    delivery={getResourceState=s.Cache.Ports.getResourceState,writeCache=s.Cache.Ports.accessCacheState,emit=s.Cache.Ports.emit}},
   slots={db=v.Database.Database,json=codec,calendar=clock,native={}},
   lifecycle=part({config=v.Server,logger=logger,globalState=v.GlobalState,newPromise=v.NewPromise,clock=assert(ports.environment.os.clock),
-   queue={enabled=n.GetConvar('qbx:enablequeue','true')~='false',maxPlayers=n.GetConvarInt('sv_maxclients',48)},
+   queue={enabled=n.GetConvar('forge:enableQueue', n.GetConvar('qbx:enablequeue','true'))~='false',maxPlayers=n.GetConvarInt('sv_maxclients',48)},
    notify=assert(lib.notify.NotifyPlayer),date=clock.date,resource='forge-core',serverName=v.Shared.serverName,
    notifyPosition=v.Shared.notifyPosition,querySchema=v.Database.Database.query.await,
    disablePersistence=function(...)return assert(f.Base.Helpers,'canonical Helpers not constructed').Persistence.DisablePersistence(...)end}),

@@ -7,8 +7,8 @@ assert(type(ports.decorate)=='function' and type(ports.createExport)=='function'
 -- Player decorator is supplied by the same compatibility instance.
 local functions = {}
 
-local allowMethodOverrides = ports.native.GetConvar('qbx:allowmethodoverrides', 'true') == 'true'
-local disableMethodOverrideWarning = ports.native.GetConvar('qbx:disableoverridewarning', 'false') == 'true'
+local allowMethodOverrides = ports.native.GetConvar('forge:allowMethodOverrides', ports.native.GetConvar('qbx:allowmethodoverrides', 'true')) == 'true'
+local disableMethodOverrideWarning = ports.native.GetConvar('forge:disableOverrideWarning', ports.native.GetConvar('qbx:disableoverridewarning', 'false')) == 'true'
 
 local createQbExport = ports.createExport
 
@@ -72,10 +72,12 @@ function functions.UseItem(source, item) -- luacheck: ignore
     assert(ports.native.GetResourceState('qb-inventory') ~= 'started', 'qb-inventory is not compatible with qbx_core. use ox_inventory instead')
 end
 
-local discordLink = ports.native.GetConvar('qbx:discordlink', 'discord.gg/qbox')
+local discordLink = ports.native.GetConvar('forge:discordLink', ports.native.GetConvar('qbx:discordlink', ''))
 ---@deprecated use setKickReason or deferrals for connecting players, and the ports.native.DropPlayer native directly otherwise
 functions.Kick = function(source, reason, setKickReason, deferrals)
-    reason = ('\n %s \n 🔸 Check our Discord for further information: %s'):format(reason, discordLink)
+    if discordLink ~= '' then
+        reason = ('\n %s \n 🔸 Check our Discord for further information: %s'):format(reason, discordLink)
+    end
     if setKickReason then
         setKickReason(reason)
     end
@@ -402,7 +404,7 @@ createQbExport('RemoveGang', ports.core.RemoveGang)
 local function checkExistingMethod(method, methodName)
     local methodType = type(method)
     if methodType == 'function' then
-        local warnMessage = allowMethodOverrides and 'A resource is overriding method %s in player class. This can cause unexpected behavior. Disable this warning by setting convar qbx:disableoverridewarning to true' or 'A resource attempted to override method %s in player object and was blocked. Disable this warning by setting convar qbx:disableoverridewarning to true'
+        local warnMessage = allowMethodOverrides and 'A resource is overriding method %s in player class. This can cause unexpected behavior. Disable this warning by setting convar forge:disableOverrideWarning to true' or 'A resource attempted to override method %s in player object and was blocked. Disable this warning by setting convar forge:disableOverrideWarning to true'
         if not disableMethodOverrideWarning then
             ports.lib.print.warn(warnMessage:format(methodName))
         end
