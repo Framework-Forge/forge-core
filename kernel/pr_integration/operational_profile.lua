@@ -15,6 +15,10 @@ return function(e)
   -- Freeze the selected consumers for this boot without relaxing required providers.
   local optional={
    ['forge-loadscreen']=true,
+   ['forge-backpack']=true,
+   ['forge-gym']=true,
+   ['forge-rental']=true,
+   ['pr_elevator']=true,
    ['codem-adminmenu']=true,
    ['forge-police']=true,
    ['pinel-admin']=true,
