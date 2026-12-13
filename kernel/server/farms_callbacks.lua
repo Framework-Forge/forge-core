@@ -1,9 +1,14 @@
 return function(ports)
     local PR,service=assert(ports.config),assert(ports.service)
     local callbacks,admin={},{}
-    for _,key in ipairs({"saveSettings","createFarm","updateFarm","deleteFarm"})do admin[PR.Farms.Callbacks[key]]=true end
+    for _,key in ipairs({"getAdmin","saveSettings","createFarm","updateFarm","deleteFarm"})do admin[PR.Farms.Callbacks[key]]=true end
     local function describeCallback(name,handler)callbacks[#callbacks+1]={name=name,handler=handler,options={access=admin[name] and 'admin' or 'player'}}end
 describeCallback(PR.Farms.Callbacks.getAll, function(source)
+    return true, service.getAll()
+end)
+
+describeCallback(PR.Farms.Callbacks.getAdmin, function(source)
+    if not service.canManage(source) then return false, 'no_permission' end
     return true, service.getAll()
 end)
 

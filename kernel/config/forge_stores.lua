@@ -22,6 +22,7 @@ PR.Stores.Defaults = {
 
 PR.Stores.Callbacks = {
     getAll = 'forge-core:server:stores:getAll',
+    getAdmin = 'forge-core:server:stores:getAdmin',
     getStore = 'forge-core:server:stores:getStore',
     getItems = 'forge-core:server:stores:getItems',
     saveSettings = 'forge-core:server:stores:settings:save',

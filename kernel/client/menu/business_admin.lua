@@ -54,13 +54,13 @@ local function coordsText(coords)
     )
 end
 
-local function captureRaycastPoint(title)
+local function raycastPoint(title)
     if not library.raycast or not library.raycast.FromCamera then
         notify({ description = t('notify.stashes.raycast_unavailable'), type = 'error' })
         return nil
     end
 
-    while true do
+    while not ports.worldActive or ports.worldActive() do
         local _, _, endCoords = library.raycast.FromCamera(20.0, 1 | 16, 4, native.playerPedId())
         if endCoords then
             if library.textuiAdapter and library.textuiAdapter.Show then
@@ -87,6 +87,12 @@ local function captureRaycastPoint(title)
 
         native.wait(0)
     end
+    if library.textuiAdapter and library.textuiAdapter.Hide then library.textuiAdapter.Hide() end
+end
+
+local function captureRaycastPoint(title)
+    if ports.world then return ports.world(raycastPoint, title) end
+    return raycastPoint(title)
 end
 function Menu.openBossPanel(groupType, group)
     showContext({

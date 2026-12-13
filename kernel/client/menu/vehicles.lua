@@ -253,7 +253,10 @@ end
 
 function Menu.openVehiclesMenu()
     local payload = fetchPayload()
-    if not payload then return Menu.openServerSettingsMenu() end
+    if not payload then
+        if Menu.openServerSettingsMenu then return Menu.openServerSettingsMenu() end
+        return
+    end
 
     local options = {
         {

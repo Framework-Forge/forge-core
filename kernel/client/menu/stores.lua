@@ -1,3 +1,5 @@
+local captureBossPoint = require 'kernel.client.menu.boss_point'
+
 return function(ports)
     local PR,library,native=assert(ports.config),assert(ports.library),assert(ports.native)
     local Menu,Shared=assert(ports.menu),assert(ports.shared)
@@ -31,7 +33,7 @@ local function notify(data)
 end
 
 local function fetchPayload()
-    local ok, payload = awaitServer(PR.Stores.Callbacks.getAll)
+    local ok, payload = awaitServer(PR.Stores.Callbacks.getAdmin)
     if not ok then
         notifyFailure('notify.stores.load_failed', payload)
         return nil
@@ -96,6 +98,14 @@ local function normalizePoint(coords)
 end
 
 local function capturePointWithDevLaser(onCapture, onCancel)
+    if ports.world then
+        local point, reason = captureBossPoint(ports, t('menu.stores.devlaser_instructions'))
+        if not ports.worldActive() then return false end
+        if point then onCapture(normalizePoint(point)); return true end
+        if reason and reason ~= 'cancelled' then notifyFailure('notify.stores.devlaser_failed', reason) end
+        if onCancel then onCancel() end
+        return false
+    end
     local devlaser = library and (library.devlaser or library.devLaser or (library.fivem and (library.fivem.devlaser or library.fivem.devLaser)))
     if not devlaser or not devlaser.start or not devlaser.getTarget then
         notifyFailure('notify.stores.devlaser_failed', 'devlaser_unavailable')
@@ -402,11 +412,7 @@ function Menu.openStoreAdmin(storeId)
     if not payload then return end
 
     local store = payload.store
-    showContext({
-        id = ('forge_core_store_admin_%s'):format(store.id),
-        title = store.label,
-        menu = 'forge_core_stores_admin',
-        options = {
+    local options = {
             {
                 title = t('menu.stores.edit_store'),
                 description = storeDescription(store),
@@ -440,13 +446,6 @@ function Menu.openStoreAdmin(storeId)
                 end,
             },
             {
-                title = t('menu.stores.open_storefront'),
-                icon = 'cart-fill',
-                onSelect = function()
-                    Menu.openStorefront(store.id)
-                end,
-            },
-            {
                 title = t('menu.stores.delete_store'),
                 icon = 'trash',
                 iconColor = '#ef4444',
@@ -464,7 +463,19 @@ function Menu.openStoreAdmin(storeId)
                     SetTimeout(400, Menu.openStoresAdminMenu)
                 end,
             },
-        },
+    }
+    if not ports.world then
+        table.insert(options, #options, {
+            title = t('menu.stores.open_storefront'),
+            icon = 'cart-fill',
+            onSelect = function() Menu.openStorefront(store.id) end,
+        })
+    end
+    showContext({
+        id = ('forge_core_store_admin_%s'):format(store.id),
+        title = store.label,
+        menu = 'forge_core_stores_admin',
+        options = options,
     })
 end
 

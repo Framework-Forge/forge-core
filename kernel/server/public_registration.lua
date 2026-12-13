@@ -46,7 +46,7 @@ return function(graph,ports)
         for _,d in ipairs(list)do command(path,d,default)end
     end
     commands('PlayerCore.Runtime.Commands','ox');commands('Central.Parts.Transport.Commands','pr')
-    commands('Central.Parts.Weapons.Commands','native');commands('Parts.Skills','pr');commands('Parts.Staff','pr');commands('Parts.Starterpack','pr')
+    commands('Central.Parts.Weapons.Commands','native');commands('Parts.Skills','pr');commands('Parts.Staff','pr');commands('Parts.Starterpack','pr');commands('Parts.AutoMedic','pr')
     local storage=module('PlayerCore.Storage')
     local names={};for name in pairs(storage.Commands)do names[#names+1]=name end;table.sort(names)
     for _,name in ipairs(names)do local d=storage.Commands[name];command('PlayerCore.Storage',{name=name,handler=d.handler,restricted=d.restricted},'native')end

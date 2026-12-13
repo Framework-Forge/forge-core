@@ -1,9 +1,14 @@
 return function(ports)
     local PR,service=assert(ports.config),assert(ports.service)
     local callbacks,admin={},{}
-    for _,k in ipairs({'saveSettings','savePrologue','setItem','removeItem','setStop','removeStop','giveToPlayer','resetClaim'})do admin[PR.Starterpack.Callbacks[k]]=true end
+    for _,k in ipairs({'getAdmin','saveSettings','savePrologue','setItem','removeItem','setStop','removeStop','getAdminOptions','testSelf','giveToPlayer','resetClaim'})do admin[PR.Starterpack.Callbacks[k]]=true end
     local function describeCallback(name,handler)callbacks[#callbacks+1]={name=name,handler=handler,options={access=admin[name] and 'admin' or 'player'}}end
 describeCallback(PR.Starterpack.Callbacks.getAll, function(source)
+    return true, service.getAll(source)
+end)
+
+describeCallback(PR.Starterpack.Callbacks.getAdmin, function(source)
+    if not service.canManage(source) then return false, 'no_permission' end
     return true, service.getAll(source)
 end)
 
@@ -43,12 +48,20 @@ describeCallback(PR.Starterpack.Callbacks.claim, function(source)
     return service.claim(source, false)
 end)
 
-describeCallback(PR.Starterpack.Callbacks.giveToPlayer, function(source, targetSource)
-    return service.giveToPlayer(source, targetSource)
+describeCallback(PR.Starterpack.Callbacks.getAdminOptions, function(source, kind)
+    return service.getAdminOptions(source, kind)
 end)
 
-describeCallback(PR.Starterpack.Callbacks.resetClaim, function(source, citizenid)
-    return service.resetClaim(source, citizenid)
+describeCallback(PR.Starterpack.Callbacks.testSelf, function(source)
+    return service.getPrologueTest(source, source)
+end)
+
+describeCallback(PR.Starterpack.Callbacks.giveToPlayer, function(source, targetSource, expectedCitizenId)
+    return service.giveToPlayer(source, targetSource, expectedCitizenId)
+end)
+
+describeCallback(PR.Starterpack.Callbacks.resetClaim, function(source, citizenid, expectedSource)
+    return service.resetClaim(source, citizenid, expectedSource)
 end)
     return callbacks
 end

@@ -8,6 +8,11 @@ describeCallback(PR.Billboards.Callbacks.getAll, function(source)
     return true, service.getAll()
 end)
 
+describeCallback(PR.Billboards.Callbacks.getAdmin, function(source)
+    if not service.canManage(source) then return false, 'no_permission' end
+    return true, service.getAll()
+end)
+
 describeCallback(PR.Billboards.Callbacks.createGroup, function(source, name)
     return service.createGroup(source, name)
 end)

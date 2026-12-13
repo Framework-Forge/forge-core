@@ -16,5 +16,13 @@ return function(f,s,library,integrations,p)
  out.Vehicles.random=assert(s.Utilities.Random)
  out.Farms.math=assert(library.math)
  out.Starterpack.print=assert(p.environment.print)
+ out.Starterpack.lamarInteract={
+  AddLocalEntityInteraction=function(data)
+   return p.external.pr_bridge:AddLocalEntityInteraction(data)
+  end,
+  RemoveLocalEntityInteraction=function(entity,id)
+   return p.external.pr_bridge:RemoveLocalEntityInteraction(entity,id)
+  end,
+ }
  return{domains=out,libraries=libraries}
 end

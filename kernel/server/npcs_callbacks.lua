@@ -8,6 +8,11 @@ describeCallback(PR.Npcs.Callbacks.getAll, function(source)
     return true, service.getAll()
 end)
 
+describeCallback(PR.Npcs.Callbacks.getAdmin, function(source)
+    if not service.canManage(source) then return false, 'no_permission' end
+    return true, service.getAll()
+end)
+
 describeCallback(PR.Npcs.Callbacks.createGroup, function(source, data)
     return service.createGroup(source, data)
 end)

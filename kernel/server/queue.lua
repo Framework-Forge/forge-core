@@ -212,7 +212,7 @@ end
 ---@param source Source
 ---@param license string
 ---@param deferrals Deferrals
-local function awaitPlayerQueue(source, license, deferrals)
+local function awaitPlayerQueue(source, license, deferrals, waitEnabled)
     if joiningPlayers[license] then
         -- the player was in the middle of joining, so let them in
         updatePlayerJoining(source, license)
@@ -225,6 +225,19 @@ local function awaitPlayerQueue(source, license, deferrals)
 
     if data and not playerTimingOut then
         deferrals.done(locale('error.already_in_queue'))
+        return
+    end
+
+    if waitEnabled == false then
+        if not doesPlayerExist(source) then return end
+        if (getNumPlayerIndices() + joiningPlayerCount) >= maxPlayers then
+            deferrals.done('A cidade está lotada. Tente novamente mais tarde.')
+            return
+        end
+        updatePlayerJoining(source, license)
+        if data then dequeue(license) end
+        deferrals.done()
+        awaitPlayerJoinsOrDisconnects(license)
         return
     end
 

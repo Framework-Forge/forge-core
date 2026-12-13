@@ -54,6 +54,7 @@ return function()
         DrawSpotLight='DrawSpotLight',
         DrawSpritePoly='DrawSpritePoly',
         DrawText='DrawText',
+        SendDuiMessage='SendDuiMessage',
         emit='TriggerEvent',
         emitServer='TriggerServerEvent',
         EnableDispatchService='EnableDispatchService',

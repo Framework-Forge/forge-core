@@ -2,6 +2,7 @@
 local createRuntime=require 'kernel.client.automedic.runtime'
 local createHospital=require 'kernel.client.automedic.hospital'
 local createMenu=require 'kernel.client.menu.automedic'
+local createBossContext=require 'kernel.client.menu.boss_context'
 local createSession=require 'kernel.client.forge_session'
 return function(state,ports)
     local producer,work,admin=assert(state.ProducerCore),assert(state.WorkMenus),assert(state.AdministrationMenus)
@@ -45,6 +46,10 @@ return function(state,ports)
     local menu=createMenu(bindings)
     local api={State=state,Client=client,Producer=producer,Config=config.AutoMedic,Kernel=kernel,
         Runtime=runtime,Hospital=hospital,Menu=menu,Session=session}
+    api.Exports={ForgeBossAutoMedicContext=createBossContext(ports,{
+        root='forge_core_automedic',label='Autoatendimento médico',open='openAutoMedicMenu',
+        read=config.AutoMedic.Callbacks.getSettings,statusFirst=true,attach=createMenu,
+    })}
     local initialized=false
     function api.Initialize()
         if initialized then return false end

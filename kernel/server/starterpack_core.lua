@@ -10,7 +10,10 @@ return function(base,ports)
     assert(world.Base==base and world.PlayerCore==pc and world.Security==security and deps.State==world.State,'canonical world required')
     assert(base.StarterpackCore==nil and deps.StarterpackService==nil,'starterpack already attached')
     local lookup=assert(pc.Lookup)
-    local player={GetPlayerData=function(source)local p=lookup.GetPlayer(source);return p and p.PlayerData or nil end}
+    local player={
+        GetPlayerData=function(source)local p=lookup.GetPlayer(source);return p and p.PlayerData or nil end,
+        GetOnlinePlayers=lookup.GetQBPlayers,
+    }
     local cfg=ports.config or {}
     local config={Starterpack=cfg.Starterpack or createConfig(),AdminAce=cfg.AdminAce,NotifyPos=cfg.NotifyPos,Debug=cfg.Debug}
     local bindings={config=config,library=ports.library,native=ports.native,clock=ports.clock,print=ports.print,

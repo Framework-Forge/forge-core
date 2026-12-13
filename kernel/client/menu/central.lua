@@ -166,6 +166,10 @@ local function openLoadscreenAdminMenu()
     return true
 end
 
+local function openSpaceSpawnAdminMenu()
+    integrations.emitClientMenu('space_spawn:client:openAdminMenu', 'forge_core_main', native.resourceName())
+end
+
 local function openPauseAdminMenu()
     if integrations.resourceState('forge-pause') ~= 'started' then
         notify({
@@ -645,6 +649,14 @@ function Menu.openMain()
                 icon = 'film',
                 disabled = integrations.resourceState('forge-loadscreen') ~= 'started',
                 onSelect = openLoadscreenAdminMenu,
+            },
+            {
+                title = 'Space Spawn',
+                description = 'Editar destinos, câmera, textos e animações de entrada.',
+                icon = 'geo-alt',
+                arrow = true,
+                disabled = integrations.resourceState('space_spawn') ~= 'started',
+                onSelect = openSpaceSpawnAdminMenu,
             },
             {
                 title = 'Forge Pause',

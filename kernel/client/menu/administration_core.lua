@@ -2,6 +2,7 @@
 local createShared=require 'kernel.client.menu.shared'
 local createInventory=require 'kernel.client.menu.inventory'
 local createWeapons=require 'kernel.client.menu.weapons'
+local createBossContext=require 'kernel.client.menu.boss_context'
 return function(state,ports)
     local legacy,producers=assert(state.LegacyCore),assert(state.ProducerCore)
     assert(legacy.State==state and producers.State==state,'canonical client state required')
@@ -24,6 +25,18 @@ return function(state,ports)
     createInventory(bindings)
     createWeapons(bindings)
     local api={State=state,Menu=menu,Shared=shared,Groups=groups,Config=config}
+    api.Exports={ForgeBossInventoryContext=createBossContext(ports,{
+        root='forge_core_inventory',label='Inventário',open='openInventoryMenu',
+        read=config.Inventory.Callbacks.getAll,statusFirst=true,
+        attach=function(hosted)
+            hosted.json=ports.json
+            hosted.groups=groups
+            hosted.isReady=ready
+            hosted.menu.openServerSettingsMenu=function() return false end
+            createInventory(hosted)
+            createWeapons(hosted)
+        end,
+    })}
     state.AdministrationMenus=api
     return api
 end

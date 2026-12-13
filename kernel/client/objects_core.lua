@@ -1,6 +1,7 @@
 -- One Objects state, using world35 and the settings34 Menu/Shared controller.
 local createRuntime=require 'kernel.client.objects'
 local createMenu=require 'kernel.client.menu.objects'
+local createBossContext=require 'kernel.client.menu.boss_context'
 return function(state,ports)
     local work,settings,world=assert(state.WorkMenus),assert(state.ServerSettingsMenus),assert(state.WorldClientCore)
     local client,config=assert(ports.client),assert(ports.config)
@@ -18,6 +19,14 @@ return function(state,ports)
     local api={State=state,Client=client,Config=config,World=world,WorldState=world.WorldState,Objects=runtime.Objects,
         Menu=work.Menu,Shared=work.Shared,Runtime=runtime,ObjectsMenu=menu,
         Threads=runtime.Threads,Subscriptions=runtime.Subscriptions,Events=runtime.Events,Commands=menu.Commands}
+    api.Exports={ForgeBossObjectsContext=createBossContext(ports,{
+        root='forge_core_objects',label='Objetos',open='openObjectsMenu',
+        read=config.Objects.Callbacks.getAdmin,statusFirst=true,
+        attach=function(hosted)
+            hosted.objects=runtime.Objects
+            createMenu(hosted)
+        end,
+    })}
     client.Objects,state.ObjectsClientCore=runtime.Objects,api
     return api
 end

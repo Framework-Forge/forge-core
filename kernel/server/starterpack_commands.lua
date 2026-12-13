@@ -10,6 +10,7 @@ local function registerCommand(commandName, properties, callback)
     end
 
     describeNativeCommand(commandName, function(source, args, raw)
+        if not properties.canAccess(source) then return end
         callback(source, args, raw, {})
     end, false)
 
@@ -32,8 +33,15 @@ local function notify(source, description, notifyType)
     })
 end
 
+local function canTestStarterpack(source)
+    return service.canManage(source)
+end
+
 registerCommand('teststartpack', {
     help = translate('commands.test_starterpack_help'),
+    access = 'admin',
+    restricted = true,
+    ace = PR.AdminAce or 'forge-core.admin',
     params = {
         {
             name = 'id',
@@ -42,9 +50,8 @@ registerCommand('teststartpack', {
             optional = true,
         },
     },
-    canAccess = function(source)
-        return service and service.canManage(source)
-    end,
+    canAccess = canTestStarterpack,
+    suggestionAccess = canTestStarterpack,
 }, function(source, args)
     local target = tonumber(args and (args.id or args[1])) or source
     if target <= 0 then

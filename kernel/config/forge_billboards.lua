@@ -17,6 +17,7 @@ PR.Billboards.Defaults = {
 
 PR.Billboards.Callbacks = {
     getAll = 'forge-core:server:billboards:getAll',
+    getAdmin = 'forge-core:server:billboards:getAdmin',
     createGroup = 'forge-core:server:billboards:createGroup',
     renameGroup = 'forge-core:server:billboards:renameGroup',
     deleteGroup = 'forge-core:server:billboards:deleteGroup',
@@ -24,5 +25,22 @@ PR.Billboards.Callbacks = {
     updateBillboard = 'forge-core:server:billboards:updateBillboard',
     deleteBillboard = 'forge-core:server:billboards:deleteBillboard',
 }
+
+local imageModes = { cover = true, contain = true, fill = true }
+
+local function boundedNumber(value, fallback, minimum, maximum)
+    value = tonumber(value)
+    if not value or value ~= value then return fallback end
+    return math.max(minimum, math.min(maximum, value))
+end
+
+function PR.Billboards.NormalizeImage(image)
+    if type(image) ~= 'table' or not imageModes[image.mode] then return end
+    return {
+        mode = image.mode,
+        zoom = boundedNumber(image.zoom, 1.0, 0.25, 4.0),
+        panX = boundedNumber(image.panX, 0.0, -0.5, 0.5),
+    }
+end
     return PR.Billboards
 end

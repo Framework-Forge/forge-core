@@ -3,7 +3,9 @@ local createCentral=require 'kernel.client.menu.central'
 local createJobs=require 'kernel.client.menu.jobs'
 local createBusiness=require 'kernel.client.menu.business_admin'
 local createMei=require 'kernel.client.menu.mei'
+local createMultiJob=require 'kernel.client.menu.multijob'
 local createCreator=require 'kernel.client.menu.creator'
+local createBossContext=require 'kernel.client.menu.boss_context'
 return function(state,ports)
     local producer,legacy,jobs,zones,admin=assert(state.ProducerCore),assert(state.LegacyCore),assert(state.JobClientCore),assert(state.JobZoneCore),assert(state.AdministrationMenus)
     assert(producer.State==state and legacy.State==state and jobs.State==state and zones.State==state and admin.State==state,'canonical client state required')
@@ -24,6 +26,14 @@ return function(state,ports)
     local creator=createCreator(bindings)
     local api={State=state,Menu=menu,Shared=shared,Client=client,Central=central,Jobs=jobMenus,
         Business=businessMenus,Mei=mei,Creator=creator.Creator,Events=central.Events,Callbacks=mei.Callbacks,Exports=mei.Exports}
+    api.Exports.ForgeBossWorkContext=createBossContext(bindings,{
+        root='forge_core_jobs',label='Trabalhos',open='openJobsMenu',backToRoot='forge_core_server_settings',
+        read=ports.config.Job.Callbacks.getAll,recheck=ports.config.Job.Callbacks.createMei,
+        onRead=function(payload) client.JobState.set(payload,true) end,
+        attach=function(hosted)
+            createJobs(hosted);createBusiness(hosted);createMei(hosted);createMultiJob(hosted)
+        end,
+    })
     api.Keybinds={
         {name='forge_core_open_menu',description='Forge Core: painel administrativo',
          defaultKey=ports.config.Keybind or {'ALT','7'},onPressed=function() return menu.openMain() end},

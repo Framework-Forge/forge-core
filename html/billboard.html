@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="referrer" content="no-referrer">
+    <title>Outdoor</title>
+    <style>
+        html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #000; }
+        img { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); visibility: hidden; }
+        img.loaded { visibility: visible; }
+    </style>
+</head>
+<body>
+<img alt="">
+<script>
+    const params = new URLSearchParams(location.search);
+    const image = document.querySelector('img');
+    let layout = { mode: 'contain', aspect: 1, zoom: 1, panX: 0 };
+
+    function render() {
+        if (!image.naturalWidth || !image.naturalHeight) return;
+        const ratio = (image.naturalWidth / image.naturalHeight) / layout.aspect;
+        let width = 1;
+        let height = 1;
+        if (layout.mode === 'contain') {
+            width = Math.min(1, ratio);
+            height = Math.min(1, 1 / ratio);
+        } else if (layout.mode === 'cover') {
+            width = Math.max(1, ratio);
+            height = Math.max(1, 1 / ratio);
+        }
+        image.style.width = `${width * layout.zoom * 100}%`;
+        image.style.height = `${height * layout.zoom * 100}%`;
+        image.style.left = `${(0.5 + layout.panX) * 100}%`;
+        image.classList.add('loaded');
+    }
+
+    function update(value) {
+        if (!value || !['contain', 'cover', 'fill'].includes(value.mode)) return;
+        if (!Number.isFinite(value.aspect) || value.aspect <= 0 ||
+            !Number.isFinite(value.zoom) || !Number.isFinite(value.panX)) return;
+        layout = value;
+        render();
+    }
+
+    image.addEventListener('load', render);
+    window.addEventListener('message', event => update(event.data));
+
+    try {
+        update(JSON.parse(params.get('layout')));
+        const source = new URL(params.get('src'));
+        if (source.protocol === 'https:' || source.protocol === 'http:') image.src = source.href;
+    } catch {
+        // A malformed URL leaves the billboard blank.
+    }
+</script>
+</body>
+</html>

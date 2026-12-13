@@ -554,9 +554,9 @@ function Service.listPlayers(source)
     if not db then return false, 'database_unavailable' end
 
     local rows = db.query(([[ 
-        SELECT p.citizenid, p.license, p.name, p.charinfo, w.citizen AS whitelisted
+        SELECT p.citizenid, p.license, p.name, p.charinfo,
+            EXISTS (SELECT 1 FROM `%s` w WHERE w.citizen = p.citizenid) AS whitelisted
         FROM players p
-        LEFT JOIN `%s` w ON w.citizen = p.citizenid OR (w.license IS NOT NULL AND w.license = p.license)
         ORDER BY whitelisted DESC, p.name ASC
         LIMIT 300
     ]]):format(PR.Whitelist.Storage.playersTable)) or {}
@@ -575,7 +575,7 @@ function Service.listPlayers(source)
     local pending = 0
 
     for _, row in ipairs(rows) do
-        local has = row.whitelisted ~= nil
+        local has = row.whitelisted == true or tonumber(row.whitelisted) == 1
         if has then whitelisted = whitelisted + 1 else pending = pending + 1 end
 
         players[#players + 1] = {
@@ -596,9 +596,7 @@ function Service.listPlayers(source)
     }
 end
 
-function Service.add(source, identifier)
-    if source ~= 0 and identifier ~= nil and not canManage(source) then return false, 'no_permission' end
-
+local function approve(source, identifier)
     local target = targetData(identifier or source)
     if not target or not target.citizenid then return false, 'invalid_player' end
 
@@ -641,9 +639,12 @@ function Service.add(source, identifier)
     return true, citizenid
 end
 
-function Service.remove(source, identifier)
-    if not canManage(source) then return false, 'no_permission' end
+function Service.add(source, identifier)
+    if source ~= 0 and identifier ~= nil and not canManage(source) then return false, 'no_permission' end
+    return approve(source, identifier)
+end
 
+local function revoke(source, identifier)
     local target = targetData(identifier)
     if not target or not target.citizenid then return false, 'invalid_player' end
 
@@ -664,6 +665,21 @@ function Service.remove(source, identifier)
     })
 
     return true, citizenid
+end
+
+function Service.remove(source, identifier)
+    if not canManage(source) then return false, 'no_permission' end
+    return revoke(source, identifier)
+end
+
+-- Internal entry used by the character management callback. The permission
+-- function comes from the server integration and is never supplied by a client.
+function Service.setManagedApproval(source, citizenid, enabled, authorize)
+    if type(enabled) ~= 'boolean' then return false, 'invalid_input' end
+    local permissions = authorize(source)
+    if not permissions or permissions.whitelist ~= true then return false, 'no_permission' end
+    if enabled then return approve(source, citizenid) end
+    return revoke(source, citizenid)
 end
 
 function Service.ban(source, data)

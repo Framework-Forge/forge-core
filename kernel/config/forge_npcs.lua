@@ -18,6 +18,7 @@ PR.Npcs.Defaults = {
 
 PR.Npcs.Callbacks = {
     getAll = 'forge-core:server:npcs:getAll',
+    getAdmin = 'forge-core:server:npcs:getAdmin',
     createGroup = 'forge-core:server:npcs:createGroup',
     renameGroup = 'forge-core:server:npcs:renameGroup',
     deleteGroup = 'forge-core:server:npcs:deleteGroup',

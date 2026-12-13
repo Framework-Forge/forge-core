@@ -13,7 +13,7 @@ return function(base,ports)
     local services = setmetatable({}, {__index=function(_,name)return deps[name]end})
     local lookup = assert(pc.Lookup)
     local service = createService({config=config,services=services,library=ports.library,native=ports.native,
-        integrations=ports.integrations,translate=ports.translate,compile=ports.compile,resource=ports.resource,
+        integrations=ports.integrations,translate=ports.translate,json=ports.json,compile=ports.compile,resource=ports.resource,
         adminAce=ports.adminAce,notifyPosition=ports.notifyPosition,
         playerAccess={GetPlayerData=function(source)
             local player=lookup.GetPlayer(source)

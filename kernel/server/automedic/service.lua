@@ -230,17 +230,42 @@ local function ensureMinimumReviveNeeds(source)
     end
 end
 
-local function revive(source, hospital)
-    ensureMinimumReviveNeeds(source)
+local function revive(source, hospital, fullRecovery)
+    if fullRecovery then
+        kernel.SetStatus(source, 'hunger', 100)
+        kernel.SetStatus(source, 'thirst', 100)
+        kernel.SetStatus(source, 'stress', 0)
+    else
+        ensureMinimumReviveNeeds(source)
+    end
     kernel.SetMetadata(source, 'isdead', false)
     kernel.SetMetadata(source, 'inlaststand', false)
     kernel.SetMetadata(source, 'deathTimeStamp', 0)
-    native.emitClient(PR.AutoMedic.Events.revive, source, hospital)
+    if fullRecovery then
+        native.emitClient(PR.AutoMedic.Events.revive, source, nil, true)
+    else
+        native.emitClient(PR.AutoMedic.Events.revive, source, hospital)
+    end
     return true
 end
 
 function Service.canManage(source)
     return canManage(source)
+end
+
+function Service.canUseGod(source)
+    return source > 0 and native.isAceAllowed(source, PR.AdminAce or 'forge-core.admin')
+end
+
+function Service.adminRecover(source)
+    if not Service.canUseGod(source) then return false, 'no_permission' end
+    if not kernel.GetPlayer(source) then return false, 'player_not_ready' end
+
+    local treatment = Service.treatments[source]
+    if treatment and treatment.processing then return false, 'treatment_processing' end
+    Service.releaseHospital(source)
+    Service.treatments[source], Service.deaths[source] = nil, nil
+    return revive(source, nil, true)
 end
 
 function Service.getSettings()

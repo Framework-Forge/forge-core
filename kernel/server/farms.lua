@@ -386,6 +386,10 @@ local function publish()
     world.publish('farms',Service.getAll())
 end
 
+function Service.canManage(source)
+    return canManage(source)
+end
+
 function Service.getAll()
     return {
         settings = clone(Service.state.settings or {}),

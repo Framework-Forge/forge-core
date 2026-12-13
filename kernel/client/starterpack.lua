@@ -98,7 +98,8 @@ local Starterpack = {
     payload = nil,
     lamar = nil,
     vehicle = nil,
-    targetName = nil,
+    lamarInteraction = nil,
+    testActive = false,
     boarding = false,
     routeActive = false,
     routeBlip = nil,
@@ -210,12 +211,13 @@ local function clearRouteBlip()
     Starterpack.routeBlip = nil
 end
 
-local function clearTarget()
-    if Starterpack.targetName and Starterpack.lamar and DoesEntityExist(Starterpack.lamar) and library and library.target and library.target.removeLocalEntity then
-        library.target.removeLocalEntity(Starterpack.lamar, Starterpack.targetName)
+local function clearLamarInteraction()
+    local interaction = Starterpack.lamarInteraction
+    Starterpack.lamarInteraction = nil
+    if interaction then
+        local ok, err = pcall(interaction.remove, interaction.entity, interaction.id)
+        if not ok then print(('[forge-core:starterpack] %s'):format(err)) end
     end
-
-    Starterpack.targetName = nil
 end
 
 local function cleanupScene(keepVehicles)
@@ -227,7 +229,13 @@ local function cleanupScene(keepVehicles)
     Starterpack.routeActive = false
     stopRouteCamera()
     stopTrafficOverride()
-    clearTarget()
+    clearLamarInteraction()
+    if Starterpack.testActive then Starterpack.payload = world.get('starterpack') end
+    Starterpack.testActive = false
+    if Starterpack.testFrozenPed then
+        if DoesEntityExist(Starterpack.testFrozenPed) then FreezeEntityPosition(Starterpack.testFrozenPed, false) end
+        Starterpack.testFrozenPed = nil
+    end
     clearRouteBlip()
 
     if not keepVehicles then
@@ -360,28 +368,67 @@ local function spawnPed(model, coords, heading)
     return nil
 end
 
-local function addLamarTarget()
-    clearTarget()
-    if not Starterpack.lamar or not DoesEntityExist(Starterpack.lamar) then return end
-    if not library or not library.target or not library.target.addLocalEntity then return end
+local function addLamarInteraction()
+    clearLamarInteraction()
+    local entity = Starterpack.lamar
+    if not entity or not DoesEntityExist(entity) then return false, 'lamar_missing' end
 
-    local targetName = 'forge_core_starterpack_lamar'
-    library.target.addLocalEntity(Starterpack.lamar, {
-        {
-            name = targetName,
-            label = t('menu.starterpack.talk_lamar'),
-            icon = 'signpost-split-fill',
-            distance = 2.5,
-            canInteract = function()
-                return not Starterpack.routeActive
-            end,
-            onSelect = function()
-                Starterpack.startPrologue(true)
-            end,
-        },
-    })
+    local id = 'forge_core_starterpack_lamar'
+    local label = t('menu.starterpack.talk_lamar')
+    local registration
+    local function canTalk()
+        return registration ~= nil and Starterpack.lamarInteraction == registration
+            and not Starterpack.routeActive and not Starterpack.boarding
+    end
+    local function talk()
+        if canTalk() then Starterpack.startPrologue() end
+    end
 
-    Starterpack.targetName = targetName
+    local function cancelTest()
+        if canTalk() and Starterpack.testActive then cleanupScene(false) end
+    end
+    local cancelLabel = t('menu.starterpack.cancel_prologue')
+    local ok, result, remove, names
+    local settings = Starterpack.payload and Starterpack.payload.settings
+    if settings and settings.interaction == 'interact' then
+        local interact = ports.lamarInteract or library.interact
+        if not interact or not interact.AddLocalEntityInteraction or not interact.RemoveLocalEntityInteraction then
+            return false, 'interaction_unavailable'
+        end
+        remove = interact.RemoveLocalEntityInteraction
+        local options = {{ name = id, label = label, canInteract = canTalk, action = talk }}
+        if Starterpack.testActive then
+            options[2] = { name = id .. '_cancel', label = cancelLabel, canInteract = canTalk, action = cancelTest }
+        end
+        ok, result = pcall(interact.AddLocalEntityInteraction, {
+            id = id, entity = entity, distance = 8.0, interactDst = 2.5, wallDetection = true, options = options,
+        })
+        if not ok or not result then return false, 'interaction_unavailable' end
+        id = result
+    else
+        local target = library.target
+        if not target or not target.addLocalEntity or not target.removeLocalEntity then
+            return false, 'interaction_unavailable'
+        end
+        remove = target.removeLocalEntity
+        local options = {{
+            name = id, label = label, icon = 'signpost-split-fill', distance = 2.5,
+            canInteract = canTalk, onSelect = talk,
+        }}
+        if Starterpack.testActive then
+            names = { id, id .. '_cancel' }
+            options[2] = {
+                name = names[2], label = cancelLabel, icon = 'x-circle', distance = 2.5,
+                canInteract = canTalk, onSelect = cancelTest,
+            }
+        end
+        ok, result = pcall(target.addLocalEntity, entity, options)
+        if not ok or result == false then return false, 'interaction_unavailable' end
+    end
+
+    registration = { entity = entity, id = names or id, remove = remove }
+    Starterpack.lamarInteraction = registration
+    return true
 end
 
 local function currentPrologue(payload)
@@ -389,10 +436,18 @@ local function currentPrologue(payload)
     return type(payload.prologue) == 'table' and payload.prologue or {}
 end
 
+local function lamarPlacement(prologue, vehicleCoords, vehicleHeading)
+    local start = type(prologue.lamarStart) == 'table' and prologue.lamarStart or {}
+    if not isZeroCoords(start.coords) then
+        return vec3(start.coords), tonumber(start.heading) or vehicleHeading
+    end
+    return vehicleCoords + rightVector(vehicleHeading) * 2.2 - headingVector(vehicleHeading) * 1.2, vehicleHeading + 180.0
+end
+
 local function createScene(payload, generation)
     Starterpack.payload = payload or Starterpack.payload or world.get('starterpack')
     local prologue = currentPrologue()
-    if prologue.enabled ~= true then return false, 'prologue_disabled' end
+    if prologue.enabled ~= true and not Starterpack.testActive then return false, 'prologue_disabled' end
     local vehicleStart = type(prologue.vehicleStart) == 'table' and prologue.vehicleStart or prologue.start
     if not vehicleStart or isZeroCoords(vehicleStart.coords) then return false, 'start_not_configured' end
 
@@ -409,13 +464,7 @@ local function createScene(payload, generation)
     end
 
     if not Starterpack.lamar or not DoesEntityExist(Starterpack.lamar) then
-        local lamarStart = type(prologue.lamarStart) == 'table' and prologue.lamarStart or nil
-        local lamarCoords = lamarStart and not isZeroCoords(lamarStart.coords)
-            and vec3(lamarStart.coords)
-            or vehicleCoords + rightVector(vehicleHeading) * 2.2 - headingVector(vehicleHeading) * 1.2
-        local lamarHeading = lamarStart and not isZeroCoords(lamarStart.coords)
-            and (tonumber(lamarStart.heading) or vehicleHeading)
-            or (vehicleHeading + 180.0)
+        local lamarCoords, lamarHeading = lamarPlacement(prologue, vehicleCoords, vehicleHeading)
         local lamar = spawnPed(prologue.lamarModel or 'ig_lamardavis', lamarCoords, lamarHeading)
         if generation ~= Starterpack.sceneGeneration then
             deleteEntity(lamar)
@@ -426,8 +475,7 @@ local function createScene(payload, generation)
         configureLamar(Starterpack.lamar)
     end
 
-    addLamarTarget()
-    return true
+    return addLamarInteraction()
 end
 
 local function ensureScene(payload)
@@ -456,7 +504,7 @@ local function scheduleScenePreparation(delay)
         if generation ~= Starterpack.sceneGeneration then return end
         Starterpack.preparationScheduled = false
         if Starterpack.routeActive or Starterpack.boarding then return end
-        if Starterpack.vehicle and DoesEntityExist(Starterpack.vehicle) and Starterpack.lamar and DoesEntityExist(Starterpack.lamar) then return end
+        if Starterpack.testActive or (Starterpack.lamarInteraction and DoesEntityExist(Starterpack.vehicle) and DoesEntityExist(Starterpack.lamar)) then return end
         Starterpack.payload = Starterpack.payload or world.get('starterpack')
         local prologue = currentPrologue()
         local point = type(prologue.vehicleStart) == 'table' and prologue.vehicleStart or prologue.start
@@ -769,14 +817,16 @@ local function driveToStop(stop, routeIsCurrent)
                     showSubtitle(reward.dialogue, tonumber(reward.duration) or 5000)
                 end
 
-                Starterpack.pendingRewards = Starterpack.pendingRewards + 1
-                native.CreateThread(function()
-                    local ok, response = library.callback.await(PR.Starterpack.Callbacks.grantReward, 10000, stop.id, reward.id)
-                    if not ok and response ~= 'already_granted' then
-                        print(('[forge-core:starterpack] reward failed: %s'):format(tostring(response or 'unknown')))
-                    end
-                    Starterpack.pendingRewards = math.max(0, Starterpack.pendingRewards - 1)
-                end)
+                if not Starterpack.testActive then
+                    Starterpack.pendingRewards = Starterpack.pendingRewards + 1
+                    native.CreateThread(function()
+                        local ok, response = library.callback.await(PR.Starterpack.Callbacks.grantReward, 10000, stop.id, reward.id)
+                        if not ok and response ~= 'already_granted' then
+                            print(('[forge-core:starterpack] reward failed: %s'):format(tostring(response or 'unknown')))
+                        end
+                        Starterpack.pendingRewards = math.max(0, Starterpack.pendingRewards - 1)
+                    end)
+                end
             end
         end
 
@@ -834,7 +884,12 @@ local function finishRoute()
     local waitUntil = GetGameTimer() + 10000
     while Starterpack.pendingRewards > 0 and GetGameTimer() < waitUntil do Wait(100) end
     if generation ~= Starterpack.sceneGeneration then return end
-    library.callback.await(completeCallback, 10000)
+    if Starterpack.testActive then
+        Starterpack.testActive = false
+        Starterpack.payload = world.get('starterpack')
+    else
+        library.callback.await(completeCallback, 10000)
+    end
     Starterpack.usesRouteRewards = false
     Starterpack.pendingRewards = 0
 
@@ -880,7 +935,7 @@ local function runPrologueRoute(stops)
     Starterpack.boarding = false
     Starterpack.routeActive = true
     Starterpack.usesRouteRewards = hasRouteRewards(stops)
-    clearTarget()
+    clearLamarInteraction()
     configureVehicle(vehicle)
     setVehicleRouteLock(vehicle, true)
 
@@ -911,7 +966,7 @@ local function runPrologueRoute(stops)
                 Starterpack.routeActive = false
                 setVehicleRouteLock(vehicle, false)
                 unlockSceneVehicle(vehicle)
-                addLamarTarget()
+                addLamarInteraction()
                 showSubtitle(t('notify.starterpack.driver_required'), 3500)
                 return
             end
@@ -925,7 +980,7 @@ local function runPrologueRoute(stops)
             Starterpack.routeActive = false
             setVehicleRouteLock(vehicle, false)
             unlockSceneVehicle(vehicle)
-            addLamarTarget()
+            addLamarInteraction()
             showSubtitle(t('notify.starterpack.lamar_boarding_failed'), 4500)
             return
         end
@@ -987,7 +1042,7 @@ function Starterpack.preparePrologue()
     local vehicle = Starterpack.vehicle
     local generation = Starterpack.sceneGeneration
     Starterpack.boarding = true
-    clearTarget()
+    clearLamarInteraction()
     FreezeEntityPosition(vehicle, false)
     unlockSceneVehicle(vehicle)
     showSubtitle(t('notify.starterpack.walk_to_vehicle'), 6500)
@@ -1014,7 +1069,7 @@ function Starterpack.preparePrologue()
 
         if Starterpack.boarding and generation == Starterpack.sceneGeneration and Starterpack.vehicle == vehicle then
             Starterpack.boarding = false
-            addLamarTarget()
+            addLamarInteraction()
             showSubtitle(t('notify.starterpack.boarding_timeout'), 4500)
         end
     end)
@@ -1072,7 +1127,7 @@ local function editorControlJustPressed(control)
     return IsDisabledControlJustPressed(0, control)
 end
 
-function Starterpack.openStopKeyframer(stop)
+function Starterpack.openStopKeyframer(stop, isActive)
     if Starterpack.cameraEditor then
         notify(t('notify.starterpack.keyframe_busy'), 'error')
         return
@@ -1108,7 +1163,7 @@ function Starterpack.openStopKeyframer(stop)
     native.CreateThread(function()
         local cancelled = false
 
-        while Starterpack.cameraEditor == cam do
+        while Starterpack.cameraEditor == cam and (not isActive or isActive()) do
             if IsPauseMenuActive() then SetPauseMenuActive(false) end
 
             for _, control in ipairs(editorControls) do
@@ -1183,7 +1238,7 @@ function Starterpack.openStopKeyframer(stop)
         FreezeEntityPosition(ped, false)
         closeKeyframeHelp()
 
-        if cancelled then
+        if cancelled or (isActive and not isActive()) then
             notify(t('notify.starterpack.keyframe_cancelled'), 'inform')
             return
         end
@@ -1196,13 +1251,97 @@ function Starterpack.openStopKeyframer(stop)
             notify(t('notify.starterpack.stop_save_failed', { error = tostring(response or 'unknown') }), 'error')
         end
     end)
+    return true
 end
 
 network(PR.Starterpack.Events.editStopKeyframes, function(stop)
     Starterpack.openStopKeyframer(stop)
 end)
 
+function Starterpack.startTest(payload, isActive)
+    if Starterpack.testActive or Starterpack.routeActive or Starterpack.boarding or Starterpack.cameraEditor then
+        return false, t('notify.starterpack.test_busy')
+    end
+
+    local ped = PlayerPedId()
+    if not DoesEntityExist(ped) or IsPedDeadOrDying(ped, true) or not session.isLoaded() then
+        return false, t('notify.starterpack.test_character_required')
+    end
+    if native.IsPedInAnyVehicle(ped, false) then
+        return false, t('notify.starterpack.test_exit_vehicle')
+    end
+
+    local prologue = currentPrologue(payload)
+    local vehicleStart = prologue.vehicleStart or prologue.start
+    if not vehicleStart or isZeroCoords(vehicleStart.coords) then
+        return false, t('notify.starterpack.test_start_required')
+    end
+
+    cleanupScene(false)
+    Starterpack.testActive = true
+    local generation = Starterpack.sceneGeneration
+    local origin, originalHeading = GetEntityCoords(ped), GetEntityHeading(ped)
+    local coords, heading = lamarPlacement(prologue, vec3(vehicleStart.coords), tonumber(vehicleStart.heading) or 0.0)
+    local arrival = coords + headingVector(heading) * 1.8
+
+    local function testIsCurrent()
+        return generation == Starterpack.sceneGeneration and Starterpack.testActive
+            and PlayerPedId() == ped and DoesEntityExist(ped) and not IsPedDeadOrDying(ped, true)
+            and (not isActive or isActive())
+    end
+
+    RequestCollisionAtCoord(arrival.x, arrival.y, arrival.z)
+    FreezeEntityPosition(ped, true)
+    Starterpack.testFrozenPed = ped
+    SetEntityCoordsNoOffset(ped, arrival.x, arrival.y, arrival.z, false, false, false)
+    SetEntityHeading(ped, (heading + 180.0) % 360.0)
+    Wait(0)
+    local deadline = GetGameTimer() + 5000
+    while testIsCurrent() and not HasCollisionLoadedAroundEntity(ped) and GetGameTimer() < deadline do
+        RequestCollisionAtCoord(arrival.x, arrival.y, arrival.z)
+        Wait(50)
+    end
+
+    local ok, reason = false, 'collision_timeout'
+    if testIsCurrent() and HasCollisionLoadedAroundEntity(ped) then
+        local ran
+        ran, ok, reason = pcall(ensureScene, payload)
+        if not ran then
+            print(('[forge-core:starterpack] %s'):format(ok))
+            ok, reason = false, 'scene_failed'
+        end
+    end
+
+    local current = testIsCurrent()
+    if DoesEntityExist(ped) then
+        if generation == Starterpack.sceneGeneration and PlayerPedId() == ped and not ok then
+            SetEntityCoordsNoOffset(ped, origin.x, origin.y, origin.z, false, false, false)
+            SetEntityHeading(ped, originalHeading)
+        end
+    end
+    if Starterpack.testFrozenPed == ped then
+        if DoesEntityExist(ped) then FreezeEntityPosition(ped, false) end
+        Starterpack.testFrozenPed = nil
+    end
+    if not current or not ok then
+        if generation == Starterpack.sceneGeneration then cleanupScene(false) end
+        return false, reason or 'scene_cancelled'
+    end
+
+    showSubtitle(t('notify.starterpack.test_lamar_ready'), 6000)
+    native.CreateThread(function()
+        while testIsCurrent() do
+            DisableControlAction(0, 177, true)
+            if IsDisabledControlJustPressed(0, 177) then break end
+            Wait(0)
+        end
+        if generation == Starterpack.sceneGeneration and Starterpack.testActive then cleanupScene(false) end
+    end)
+    return true
+end
+
 network(PR.Starterpack.Events.startTest, function(payload)
+    if Starterpack.testActive then return end
     Starterpack.payload = payload
     local ok, reason = ensureScene(payload)
     if not ok then
@@ -1214,6 +1353,7 @@ network(PR.Starterpack.Events.startTest, function(payload)
 end)
 
 subscribe('starterpack', function(value)
+    if Starterpack.testActive then return end
     Starterpack.payload = type(value) == 'table' and value or nil
     if Starterpack.routeActive then return end
 

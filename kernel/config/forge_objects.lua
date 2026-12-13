@@ -17,6 +17,7 @@ PR.Objects.Defaults = {
 
 PR.Objects.Callbacks = {
     getAll = 'forge-core:server:objects:getAll',
+    getAdmin = 'forge-core:server:objects:getAdmin',
     createScene = 'forge-core:server:objects:createScene',
     renameScene = 'forge-core:server:objects:renameScene',
     deleteScene = 'forge-core:server:objects:deleteScene',

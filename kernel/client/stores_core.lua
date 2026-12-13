@@ -1,6 +1,7 @@
 -- One canonical PlayerData and world, using the same settings Menu/Shared controller.
 local createRuntime=require 'kernel.client.stores'
 local createMenu=require 'kernel.client.menu.stores'
+local createBossContext=require 'kernel.client.menu.boss_context'
 local methods={'openStoresAdminMenu','openStoresSettings','openStoresBlacklist','openStoreCreate','openStorePoints',
     'openStoreAdmin','openStoreEdit','openStoreProducts','openStoreProductActions','openStoreProductEditor',
     'openStoreInventory','openStorefront','openStoreBuyStore','openStoreBuyItem','openStoreOwnerMenu','openStoreOwnerEdit',
@@ -27,6 +28,10 @@ return function(state,ports)
     local api={State=state,Client=client,Config=config,World=world,WorldState=world.WorldState,Stores=runtime.Stores,
         Menu=work.Menu,Shared=work.Shared,Runtime=runtime,StoresMenu=menu,Player=player,
         Threads=runtime.Threads,Subscriptions=runtime.Subscriptions,Events=runtime.Events}
+    api.Exports={ForgeBossStoresContext=createBossContext(ports,{
+        root='forge_core_stores_admin',label='Lojas',open='openStoresAdminMenu',
+        read=config.Stores.Callbacks.getAdmin,statusFirst=true,attach=createMenu,
+    })}
     client.Stores,state.StoresClientCore=runtime.Stores,api
     return api
 end

@@ -10,6 +10,7 @@ PR.Starterpack.Defaults = {
         enabled = true,
         oncePerCharacter = true,
         autoGiveOnFirstJoin = false,
+        interaction = 'target',
     },
     items = {},
     claimed = {},
@@ -37,6 +38,7 @@ PR.Starterpack.Defaults = {
 
 PR.Starterpack.Callbacks = {
     getAll = 'forge-core:server:starterpack:getAll',
+    getAdmin = 'forge-core:server:starterpack:getAdmin',
     saveSettings = 'forge-core:server:starterpack:settings:save',
     savePrologue = 'forge-core:server:starterpack:prologue:save',
     setItem = 'forge-core:server:starterpack:item:set',
@@ -46,6 +48,8 @@ PR.Starterpack.Callbacks = {
     grantReward = 'forge-core:server:starterpack:reward:grant',
     completePrologue = 'forge-core:server:starterpack:prologue:complete',
     claim = 'forge-core:server:starterpack:claim',
+    getAdminOptions = 'forge-core:server:starterpack:getAdminOptions',
+    testSelf = 'forge-core:server:starterpack:testSelf',
     giveToPlayer = 'forge-core:server:starterpack:giveToPlayer',
     resetClaim = 'forge-core:server:starterpack:resetClaim',
 }

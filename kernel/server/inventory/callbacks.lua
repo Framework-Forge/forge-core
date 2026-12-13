@@ -2,7 +2,7 @@
 return function(ports)
     local PR, services = {Inventory=assert(ports.config)}, assert(ports.services)
     local callbacks = {}
-    local function describeCallback(name,handler) callbacks[#callbacks+1]={name=name,handler=handler} end
+    local function describeCallback(name,handler,options) callbacks[#callbacks+1]={name=name,handler=handler,options=options} end
 describeCallback(PR.Inventory.Callbacks.getAll, function(source)
     if not services.InventoryService.canManage(source) then return false, 'no_permission' end
     return true, services.InventoryService.getPayload()
@@ -47,6 +47,10 @@ end)
 describeCallback(PR.Inventory.Callbacks.parseDefinition, function(source, kind, snippet)
     return services.InventoryService.parseDefinition(source, kind, snippet)
 end)
+
+describeCallback(PR.Inventory.Callbacks.importDefinition, function(source, kind, snippet)
+    return services.InventoryService.importDefinition(source, kind, snippet)
+end, { access = 'admin', limit = 3, window = 5000, maxPayload = 2 * 1024 * 1024 })
 
 describeCallback(PR.Inventory.Callbacks.getGiveCatalog, function(source)
     return services.InventoryService.getGiveCatalog(source)

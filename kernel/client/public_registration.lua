@@ -8,7 +8,9 @@ return function(graph,ports)
     local session=module('Central.Parts.Producers.Session').Exports.GetCachedState
     local world=module('Parts.World.World').Exports.GetCachedState
     for _,path in ipairs({'Central.Parts.Runtime.Main','Central.Parts.Producers.Cache','Central.Parts.Producers.Session','Central.Parts.Producers.Status',
-        'Central.Parts.Legacy.Groups','Central.Parts.Legacy.Functions','Parts.Skills','Parts.AutoMedic.Runtime','Parts.Work'})do
+        'Central.Parts.Legacy.Groups','Central.Parts.Legacy.Functions','Parts.Skills','Parts.AutoMedic.Runtime','Parts.AutoMedic','Parts.Work','Parts.Administration',
+        'Parts.SkillMenus','Parts.Staff','Parts.Settings','Parts.Vehicles','Parts.Objects','Parts.Npcs',
+        'Parts.Spotlights','Parts.Billboards','Parts.Stores','Parts.Farms','Parts.Starterpack'})do
         local list=assert(module(path).Exports);local names={};for name in pairs(list)do names[#names+1]=name end;table.sort(names)
         for _,name in ipairs(names)do if name~='GetCachedState'then entries[#entries+1]={kind='export',name=name,owner=path,handler=list[name]}end end
     end

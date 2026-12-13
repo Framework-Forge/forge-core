@@ -172,11 +172,16 @@ local function normalizeCoords(value)
     }
 end
 
-local function normalizeSettings(settings)
+local function normalizeSettings(settings, previousInteraction)
     settings = type(settings) == 'table' and settings or {}
     local defaults = PR.Starterpack.Defaults.settings
+    local interaction = settings.interaction or previousInteraction
+    if interaction ~= 'target' and interaction ~= 'interact' then
+        interaction = defaults.interaction or 'target'
+    end
 
     return {
+        interaction = interaction,
         enabled = boolValue(settings.enabled, defaults.enabled),
         oncePerCharacter = boolValue(settings.oncePerCharacter, defaults.oncePerCharacter),
         autoGiveOnFirstJoin = boolValue(settings.autoGiveOnFirstJoin, defaults.autoGiveOnFirstJoin),
@@ -330,8 +335,9 @@ local function normalizeState(state)
         if normalized.id ~= '' and normalized.name ~= '' then items[#items + 1] = normalized end
     end
 
+    local previousInteraction = type(state.prologue) == 'table' and state.prologue.interaction or nil
     return {
-        settings = normalizeSettings(state.settings),
+        settings = normalizeSettings(state.settings, previousInteraction),
         items = items,
         claimed = type(state.claimed) == 'table' and state.claimed or {},
         rewardClaims = type(state.rewardClaims) == 'table' and state.rewardClaims or {},
@@ -438,7 +444,13 @@ function Service.saveSettings(source, settings)
     local draft = library.jsonDraft(Service.state, {})
     if not canManage(source) then return false, 'no_permission' end
 
-    draft.settings = normalizeSettings(settings)
+    settings = type(settings) == 'table' and settings or {}
+    local interaction = settings.interaction
+    if interaction ~= nil and interaction ~= 'target' and interaction ~= 'interact' then
+        return false, 'invalid_interaction'
+    end
+
+    draft.settings = normalizeSettings(settings, Service.state.settings.interaction)
     if not saveState(draft) then return false, 'save_failed' end
 
     notify(source, { description = translate('notify.starterpack.settings_saved'), type = 'success' })
@@ -523,7 +535,7 @@ function Service.removeStop(source, stopId)
     return true, publicPayload()
 end
 
-function Service.claim(source, forced)
+function Service.claim(source, forced, expectedCitizenId)
     local draft = Service.state -- read-only until validation succeeds
     if Service.incidents[citizenId(source)] then return false, 'reconciliation_required' end
     local settings = draft.settings or {}
@@ -531,6 +543,7 @@ function Service.claim(source, forced)
 
     local cid = citizenId(source)
     if cid == '' then return false, 'player_not_ready' end
+    if expectedCitizenId ~= nil and cid ~= expectedCitizenId then return false, 'invalid_player' end
     if settings.oncePerCharacter == true and draft.claimed[cid] and forced ~= true then return false, 'already_claimed' end
     if #(draft.items or {}) <= 0 then return false, 'no_items' end
 
@@ -570,23 +583,66 @@ function Service.claim(source, forced)
     return true, publicPayload()
 end
 
-function Service.giveToPlayer(source, targetSource)
+function Service.getAdminOptions(source, kind)
+    if not canManage(source) then return false, 'no_permission' end
+
+    local options = {}
+    if kind == 'items' then
+        local items = library.inventory and library.inventory.Items and library.inventory.Items()
+        if type(items) ~= 'table' then return false, 'inventory_unavailable' end
+        for name, item in pairs(items) do
+            if type(name) == 'string' and type(item) == 'table' then
+                local label = item.label or name
+                options[#options + 1] = {
+                    value = name,
+                    label = label == name and name or ('%s (%s)'):format(label, name),
+                }
+            end
+        end
+        table.sort(options, function(a, b) return a.label:lower() < b.label:lower() end)
+    elseif kind == 'players' then
+        for target in pairs(player.GetOnlinePlayers()) do
+            local sessionName = GetPlayerName(target)
+            local cid = citizenId(target)
+            if sessionName and cid ~= '' then
+                local name = playerName(target)
+                local label = name == sessionName and name or ('%s / %s'):format(name, sessionName)
+                options[#options + 1] = {
+                    value = tostring(target),
+                    label = ('#%s · %s · %s'):format(target, label, cid),
+                    citizenid = cid,
+                }
+            end
+        end
+        table.sort(options, function(a, b) return tonumber(a.value) < tonumber(b.value) end)
+    else
+        return false, 'invalid_options'
+    end
+    return true, options
+end
+
+function Service.giveToPlayer(source, targetSource, expectedCitizenId)
     if not canManage(source) then return false, 'no_permission' end
 
     targetSource = tonumber(targetSource)
     if not targetSource or targetSource <= 0 or not GetPlayerName(targetSource) then return false, 'invalid_player' end
 
-    return Service.claim(targetSource, true)
+    return Service.claim(targetSource, true, expectedCitizenId)
+end
+
+function Service.getPrologueTest(source, targetSource)
+    if not canManage(source) then return false, 'no_permission' end
+    if not targetSource or targetSource <= 0 or not GetPlayerName(targetSource) then return false, 'invalid_player' end
+    return true, publicPayload()
 end
 
 function Service.startPrologueTest(source, targetSource)
-    if not canManage(source) then return false, 'no_permission' end
-
     targetSource = tonumber(targetSource)
-    if not targetSource or targetSource <= 0 or not GetPlayerName(targetSource) then return false, 'invalid_player' end
+    local ok, payload = Service.getPrologueTest(source, targetSource)
+    if not ok then return false, payload end
 
-    TriggerClientEvent(PR.Starterpack.Events.startTest, targetSource, publicPayload())
-    return true, publicPayload()
+    TriggerClientEvent(PR.Starterpack.Events.startTest, targetSource, payload)
+    return true, payload
 end
 
 function Service.grantReward(source, stopId, rewardId)
@@ -652,12 +708,18 @@ function Service.completePrologue(source)
     return true, publicPayload()
 end
 
-function Service.resetClaim(source, cid)
-    local draft = library.jsonDraft(Service.state, { claimed = 'shallow', rewardClaims = 'shallow' })
+function Service.resetClaim(source, cid, expectedSource)
     if not canManage(source) then return false, 'no_permission' end
 
     cid = trim(cid)
     if cid == '' then return false, 'invalid_citizenid' end
+    if expectedSource ~= nil then
+        local target = tonumber(expectedSource)
+        if not target or target <= 0 or not GetPlayerName(target) or citizenId(target) ~= cid then
+            return false, 'invalid_player'
+        end
+    end
+    local draft = library.jsonDraft(Service.state, { claimed = 'shallow', rewardClaims = 'shallow' })
     if Service.incidents[cid] then return false, 'reconciliation_required' end
     draft.claimed[cid] = nil
     for key in pairs(draft.rewardClaims or {}) do

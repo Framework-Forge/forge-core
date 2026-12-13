@@ -1,3 +1,5 @@
+local captureBossPoint = require 'kernel.client.menu.boss_point'
+
 return function(ports)
     local PR,library,native=assert(ports.config),assert(ports.library),assert(ports.native)
     local Menu,Shared,Farms=assert(ports.menu),assert(ports.shared),assert(ports.farms)
@@ -50,6 +52,14 @@ local function hideDevLaserText()
 end
 
 local function capturePointWithDevLaser(onCapture, onCancel)
+    if ports.world then
+        local point, reason = captureBossPoint(ports, t('menu.farms.devlaser_instructions'))
+        if not ports.worldActive() then return false end
+        if point then onCapture(normalizePoint(point)); return true end
+        if reason and reason ~= 'cancelled' then notifyFailure('notify.farms.devlaser_failed', reason) end
+        if onCancel then onCancel() end
+        return false
+    end
     local devlaser = library and (library.devlaser or library.devLaser or (library.fivem and (library.fivem.devlaser or library.fivem.devLaser)))
     if not devlaser or not devlaser.start or not devlaser.getTarget then
         notifyFailure('notify.farms.devlaser_failed', 'devlaser_unavailable')
@@ -117,7 +127,7 @@ local function teleport(coords)
 end
 
 local function fetchPayload()
-    local ok, payload = awaitServer(PR.Farms.Callbacks.getAll)
+    local ok, payload = awaitServer(PR.Farms.Callbacks.getAdmin)
     if not ok then
         notifyFailure('notify.farms.load_failed', payload)
         return nil

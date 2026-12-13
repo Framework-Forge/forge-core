@@ -81,32 +81,6 @@ local function giveWeaponToSelf(weapon)
     )
 end
 
-local function saveParsedWeapons(parsed)
-    local entries = type(parsed) == 'table' and parsed.entries
-    if type(entries) ~= 'table' then return false end
-
-    local saved = 0
-    local failed = 0
-
-    for index = 1, #entries do
-        local weapon = entries[index]
-        weapon.active = weapon.active ~= false
-
-        local ok = awaitServer(PR.Weapons.Callbacks.save, weapon)
-        if ok then
-            saved = saved + 1
-        else
-            failed = failed + 1
-        end
-    end
-
-    if failed > 0 then
-        notifyFailure('notify.weapons.save_failed', ('%s/%s'):format(tostring(failed), tostring(#entries)))
-    end
-
-    return saved > 0
-end
-
 function Menu.openWeaponsMenu(parentMenu)
     local payload = fetchWeaponsPayload()
     if not payload then return Menu.openServerSettingsMenu() end
@@ -126,22 +100,19 @@ function Menu.openWeaponsMenu(parentMenu)
             icon = 'clipboard',
             onSelect = function()
                 local result = inputDialog(t('menu.inventory.paste_weapon'), {
-                    { type = 'textarea', label = t('inputs.inventory_paste'), required = true, autosize = true },
+                    { type = 'textarea', label = t('inputs.inventory_paste'), required = true, autosize = true,
+                        maxLength = PR.Inventory.ImportMaxBytes },
                 })
 
                 if not result then return Menu.openWeaponsMenu(parentMenu) end
 
-                local ok, parsed = awaitServer(PR.Inventory.Callbacks.parseDefinition, 'weapon', result[1])
-                if not ok then
-                    notifyFailure('notify.inventory.parse_failed', parsed)
-                    return Menu.openWeaponsMenu(parentMenu)
-                end
-
-                if saveParsedWeapons(parsed) then
-                    native.setTimeout(400, function() Menu.openWeaponsMenu(parentMenu) end)
+                local ok, response = awaitServer(PR.Inventory.Callbacks.importDefinition, 'weapon', result[1])
+                if ok then
+                    Shared.notify({ description = t('notify.inventory.imported', { count = response }), type = 'success' })
                 else
-                    Menu.openWeaponEditor(parsed)
+                    notifyFailure('notify.inventory.parse_failed', response)
                 end
+                return Menu.openWeaponsMenu(parentMenu)
             end,
         },
     }

@@ -17,10 +17,13 @@ PR.Inventory.Callbacks = {
     saveComponent = 'forge-core:server:inventory:saveComponent',
     deleteComponent = 'forge-core:server:inventory:deleteComponent',
     setComponentActive = 'forge-core:server:inventory:setComponentActive',
+    importDefinition = 'forge-core:server:inventory:importDefinition',
     parseDefinition = 'forge-core:server:inventory:parseDefinition',
     getGiveCatalog = 'forge-core:server:inventory:getGiveCatalog',
     give = 'forge-core:server:inventory:give',
 }
+
+PR.Inventory.ImportMaxBytes = 262144
 
 PR.Inventory.InteractionKinds = {
     { value = 'consumable', label = 'Consumivel' },

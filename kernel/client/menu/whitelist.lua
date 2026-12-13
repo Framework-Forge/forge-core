@@ -90,7 +90,7 @@ local function hideDevLaserText()
     end
 end
 
-local function capturePointWithDevLaser(onCapture, onCancel)
+local function capturePointWithDevLaser(onCapture, onCancel, hosted)
     local devlaser = library and (library.devlaser or library.devLaser or (library.fivem and (library.fivem.devlaser or library.fivem.devLaser)))
     if not devlaser or not devlaser.start or not devlaser.getTarget then
         notifyFailure('notify.whitelist.devlaser_failed', 'devlaser_unavailable')
@@ -98,7 +98,10 @@ local function capturePointWithDevLaser(onCapture, onCancel)
         return false
     end
 
-    if whitelistDevLaserActive then return false end
+    if whitelistDevLaserActive or (hosted and devlaser.isActive and devlaser.isActive()) then
+        if hosted then notifyFailure('notify.whitelist.devlaser_failed', 'devlaser_busy') end
+        return false
+    end
     whitelistDevLaserActive = true
 
     showDevLaserText()
@@ -115,8 +118,9 @@ local function capturePointWithDevLaser(onCapture, onCancel)
         end,
     })
 
-    CreateThread(function()
-        while whitelistDevLaserActive and devlaser.isActive and devlaser.isActive() do
+    local function track()
+        while whitelistDevLaserActive and devlaser.isActive and devlaser.isActive() and
+            (not hosted or ports.worldActive()) do
             Wait(0)
 
             if IsControlJustReleased(0, 201) or IsDisabledControlJustReleased(0, 201) then
@@ -142,9 +146,11 @@ local function capturePointWithDevLaser(onCapture, onCancel)
         if whitelistDevLaserActive then
             whitelistDevLaserActive = false
             hideDevLaserText()
+            if hosted and devlaser.isActive and devlaser.isActive() then devlaser.stop(true) end
             if onCancel then onCancel() end
         end
-    end)
+    end
+    if hosted then track() else CreateThread(track) end
 
     return true
 end
@@ -169,7 +175,15 @@ local function openPointCaptureMethod(title, description, onCapture, onCancel, p
                 description = t('menu.whitelist.capture_devlaser_description'),
                 icon = 'crosshair',
                 onSelect = function()
-                    capturePointWithDevLaser(onCapture, onCancel)
+                    if not ports.world then return capturePointWithDevLaser(onCapture, onCancel) end
+                    local point, cancelled
+                    ports.world(function()
+                        capturePointWithDevLaser(function(value) point = value end,
+                            function() cancelled = true end, true)
+                    end)
+                    if not ports.worldActive() then return end
+                    if point and onCapture then onCapture(point)
+                    elseif cancelled and onCancel then onCancel() end
                 end,
             },
         },
@@ -337,9 +351,9 @@ function Menu.openWhitelistPlayers()
                 status = status,
                 source = source,
                 citizenid = tostring(player.citizenid or ''),
-            }),
+            }) .. ' · ' .. t(player.whitelisted and 'menu.whitelist.remove_player' or 'menu.whitelist.add_player'),
             icon = player.whitelisted and 'person-check-fill' or 'person-x-fill',
-            iconColor = player.whitelisted and 'green' or 'red',
+            iconColor = player.whitelisted and '#22c55e' or '#ef4444',
             arrow = true,
             onSelect = function()
                 Menu.openWhitelistPlayerDetails(player)
@@ -368,36 +382,17 @@ function Menu.openWhitelistPlayers()
 end
 
 function Menu.openWhitelistPlayerDetails(player)
-    local identifier = player.source or player.citizenid
-    local options = {}
-
-    if player.whitelisted then
-        options[#options + 1] = {
-            title = t('menu.whitelist.remove_player'),
-            description = t('menu.whitelist.remove_player_description'),
-            icon = 'person-dash-fill',
-            iconColor = 'red',
-            onSelect = function()
-                local ok = runWhitelistAction(PR.Whitelist.Callbacks.remove, 'notify.whitelist.remove_failed', identifier)
-                SetTimeout(500, function()
-                    if ok then Menu.openWhitelistPlayers() else Menu.openWhitelistPlayerDetails(player) end
-                end)
-            end,
-        }
-    else
-        options[#options + 1] = {
-            title = t('menu.whitelist.add_player'),
-            description = t('menu.whitelist.add_player_description'),
-            icon = 'person-plus-fill',
-            iconColor = 'green',
-            onSelect = function()
-                local ok = runWhitelistAction(PR.Whitelist.Callbacks.add, 'notify.whitelist.add_failed', identifier)
-                SetTimeout(500, function()
-                    if ok then Menu.openWhitelistPlayers() else Menu.openWhitelistPlayerDetails(player) end
-                end)
-            end,
-        }
-    end
+    local approved = player.whitelisted == true
+    local action = approved and 'remove' or 'add'
+    local options = {{
+        title = t('menu.whitelist.' .. action .. '_player'),
+        icon = approved and 'person-dash-fill' or 'person-plus-fill',
+        iconColor = approved and '#ef4444' or '#22c55e',
+        onSelect = function()
+            runWhitelistAction(PR.Whitelist.Callbacks[action], 'notify.whitelist.' .. action .. '_failed', player.citizenid)
+            Menu.openWhitelistPlayers()
+        end,
+    }}
 
     options[#options + 1] = {
         title = t('menu.whitelist.ban_player'),

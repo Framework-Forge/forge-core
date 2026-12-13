@@ -9,6 +9,11 @@ local awaitServer = Shared.awaitServer
 local notifyFailure = Shared.notifyFailure
 local alertDialog = Shared.alertDialog
 
+local function captureVertices()
+    if not ports.world then return Billboards.captureVertices() end
+    return ports.world(Billboards.captureVertices, ports.worldActive)
+end
+
 local function boolOptions()
     return {
         { value = 'true', label = t('common.yes') },
@@ -50,6 +55,7 @@ local function billboardPayload(billboard, overrides)
         width = tonumber(billboard.width) or PR.Billboards.Defaults.width,
         height = tonumber(billboard.height) or PR.Billboards.Defaults.height,
         offset = tonumber(billboard.offset) or 0.03,
+        image = billboard.image,
         vertices = {
             vectorPayload(vertices[1]),
             vectorPayload(vertices[2]),
@@ -73,7 +79,7 @@ local function applyBillboardsPayload(payload)
 end
 
 local function fetchPayload()
-    local ok, payload = awaitServer(PR.Billboards.Callbacks.getAll)
+    local ok, payload = awaitServer(PR.Billboards.Callbacks.getAdmin)
     if not ok then
         notifyFailure('notify.billboards.load_failed', payload)
         return nil
@@ -191,7 +197,7 @@ local function editBillboardData(billboard)
 end
 
 local function createBillboard(group)
-    local ok, verticesOrError = Billboards.captureVertices()
+    local ok, verticesOrError = captureVertices()
     if not ok then
         if verticesOrError ~= 'cancelled' then
             notifyFailure('notify.billboards.billboard_create_failed', verticesOrError)
@@ -231,7 +237,7 @@ local function createBillboard(group)
 end
 
 local function recaptureBillboard(billboard)
-    local ok, verticesOrError = Billboards.captureVertices()
+    local ok, verticesOrError = captureVertices()
     if not ok then
         if verticesOrError ~= 'cancelled' then
             notifyFailure('notify.billboards.billboard_update_failed', verticesOrError)
@@ -250,15 +256,20 @@ local function recaptureBillboard(billboard)
 end
 
 local function fineTuneBillboard(billboard)
-    local ok, offsetOrError = Billboards.fineTuneOffset(billboard)
+    local ok, adjustments
+    if ports.world then
+        ok, adjustments = ports.world(Billboards.fineTuneOffset, billboard, ports.worldActive)
+    else
+        ok, adjustments = Billboards.fineTuneOffset(billboard)
+    end
     if not ok then
-        if offsetOrError ~= 'cancelled' then
-            notifyFailure('notify.billboards.billboard_update_failed', offsetOrError)
+        if adjustments ~= 'cancelled' then
+            notifyFailure('notify.billboards.billboard_update_failed', adjustments)
         end
         return Menu.openBillboardActions(billboard.id)
     end
 
-    local payload = billboardPayload(billboard, { offset = offsetOrError })
+    local payload = billboardPayload(billboard, adjustments)
     local saved, response = awaitServer(PR.Billboards.Callbacks.updateBillboard, payload.id, payload)
     if not saved then notifyFailure('notify.billboards.billboard_update_failed', response) end
     applyBillboardsPayload(response)

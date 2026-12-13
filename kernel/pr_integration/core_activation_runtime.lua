@@ -4,7 +4,9 @@ return function(p)
  local control=assert(e.PRCore).load('@pr_bridge/bridge/runtime/forge/control_client',e)({external=e.exports})
  local config=assert(p.configuration);local maximum,interval=assert(p.timeout),assert(p.interval)
  assert(maximum>=1000 and maximum<=600000 and interval>=1 and interval<=1000,'bounded boot timing required')
- local phase,attempts,problem='allocated',0;local tasks;local token;local waitingFor;local visual;local posture;local api={OperationalReady=false}
+ local phase,attempts,problem='allocated',0;local tasks;local token,startToken;local waitingFor;local visual;local posture;local api={OperationalReady=false}
+ local side=e.IsDuplicityVersion()and'server'or'client'
+ local restartable={['Renewed-Banking']=true,['forge-gym']=true,['forge-chat']=true,['forge-hud']=true,['forge-pause']=true,['forge-siren']=true}
  local publishState=p.publishState or function()end
  local function current()return phase~='closed'and config.IsCurrent()end
  local function fail(reason)
@@ -43,10 +45,23 @@ return function(p)
   return{generation=profile.Generation,phase=phase,stage=barrier and barrier.stage or 0,ingressOpen=barrier and barrier.ingressOpen==true or false,
    coreStarted=started,attempts=attempts,error=problem,waitingFor=waitingFor}
  end
+ local function onConsumerStarted(name)
+  if phase~='running'or not restartable[name]or not current()or e.GetInvokingResource()~=nil then return end
+  local spec=profile.Get(name,side)
+  local publication=candidate.Activation and candidate.Activation.Publication
+  if not spec or not publication then return end
+  local ok,attached,why=pcall(publication.ReattachConsumer,name,function()
+   return control.Call(name,'Attach',profile.Generation,spec.instance)
+  end)
+  if not ok or attached~=true then
+   e.print(('[forge-core] Falha ao reconectar %s (%s): %s'):format(name,side,tostring(ok and why or attached)))
+  end
+ end
  function api.Run()
   if phase~='allocated'or not current()then return false end;phase='waiting';assert(tasks.Open())
-  token=e.AddEventHandler(e.IsDuplicityVersion()and'onResourceStop'or'onClientResourceStop',function(name)if name=='forge-core'then api.Close()end end)
-  assert(token~=nil and token~=false)
+  token=e.AddEventHandler(side=='server'and'onResourceStop'or'onClientResourceStop',function(name)if name=='forge-core'then api.Close()end end)
+  startToken=e.AddEventHandler(side=='server'and'onServerResourceStart'or'onClientResourceStart',onConsumerStarted)
+  assert(token~=nil and token~=false and startToken~=nil and startToken~=false)
   local published=config.PhysicalOptions.registration.publishExport('ForgeRuntimeStatus',api.Status)
   assert(published~=false,'runtime status publication refused')
   local launched=tasks.Launch(scheduler,function()
@@ -85,10 +100,11 @@ return function(p)
   phase='closing';publishState({generation=profile.Generation,phase=phase,ingressOpen=false});tasks.Close()
   local done=candidate.Stop()or candidate.Poll()
   if not done or not tasks.Snapshot().quiescent then return false end
+  if startToken then local result=e.RemoveEventHandler(startToken);if result==false then return false end;startToken=nil end
   if token then local result=e.RemoveEventHandler(token);if result==false then return false end;token=nil end
   if not config.Close()then return false end;phase='closed';return true
  end
  function api.Poll()if phase=='closed'then return true end;if phase~='closing'then return false end;candidate.Poll();return api.Close()end
- function api.Progress()return{phase=phase,error=problem,tasks=tasks.Snapshot(),complete=phase=='closed'and token==nil,operationalReady=false}end
+ function api.Progress()return{phase=phase,error=problem,tasks=tasks.Snapshot(),complete=phase=='closed'and token==nil and startToken==nil,operationalReady=false}end
  return api
 end

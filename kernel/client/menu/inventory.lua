@@ -198,25 +198,25 @@ local function statusLabel(entry)
     return entry.active == false and t('menu.inventory.status_inactive') or t('menu.inventory.status_active')
 end
 
-local function parsePaste(kind)
+local function importPaste(kind)
     local result = inputDialog(t('menu.inventory.paste_' .. kind), {
         {
             type = 'textarea',
             label = t('inputs.inventory_paste'),
             required = true,
             autosize = true,
+            maxLength = PR.Inventory.ImportMaxBytes,
         },
     })
 
     if not result then return nil end
 
-    local ok, parsed = awaitServer(PR.Inventory.Callbacks.parseDefinition, kind, result[1])
-    if not ok then
-        notifyFailure('notify.inventory.parse_failed', parsed)
-        return nil
+    local ok, response = awaitServer(PR.Inventory.Callbacks.importDefinition, kind, result[1])
+    if ok then
+        Shared.notify({ description = t('notify.inventory.imported', { count = response }), type = 'success' })
+    else
+        notifyFailure('notify.inventory.parse_failed', response)
     end
-
-    return parsed
 end
 
 function Menu.openInventoryMenu()
@@ -278,30 +278,6 @@ local function callbacksForKind(kind)
     return PR.Inventory.Callbacks.saveComponent, PR.Inventory.Callbacks.deleteComponent, PR.Inventory.Callbacks.setComponentActive
 end
 
-local function saveParsedEntries(kind, parsed)
-    local entries = type(parsed) == 'table' and parsed.entries
-    if type(entries) ~= 'table' then return false end
-
-    local saveCallback = callbacksForKind(kind)
-    local saved = 0
-    local failed = 0
-
-    for index = 1, #entries do
-        local ok = awaitServer(saveCallback, entries[index])
-        if ok then
-            saved = saved + 1
-        else
-            failed = failed + 1
-        end
-    end
-
-    if failed > 0 then
-        notifyFailure('notify.inventory.save_failed', ('%s/%s'):format(tostring(failed), tostring(#entries)))
-    end
-
-    return saved > 0
-end
-
 local function listForKind(payload, kind)
     if kind == 'item' then return payload.items end
     if kind == 'ammo' then return payload.ammo end
@@ -351,16 +327,8 @@ function Menu.openInventoryEntries(kind)
             description = t('menu.inventory.paste_description'),
             icon = 'clipboard',
             onSelect = function()
-                local parsed = parsePaste(kind)
-                if parsed then
-                    if saveParsedEntries(kind, parsed) then
-                        native.setTimeout(400, function() Menu.openInventoryEntries(kind) end)
-                    else
-                        Menu.openInventoryEntryEditor(kind, parsed)
-                    end
-                else
-                    Menu.openInventoryEntries(kind)
-                end
+                importPaste(kind)
+                Menu.openInventoryEntries(kind)
             end,
         },
     }
@@ -563,10 +531,21 @@ function Menu.openInventoryInteractionEditor(entry)
     end)
 end
 
+local function editableAccessList(previous, name, grade)
+    if not name or name == '' then return {} end
+
+    local result = {{ name = name, grade = tonumber(grade) or 0 }}
+    for index = 2, #(type(previous) == 'table' and previous or {}) do
+        local group = previous[index]
+        if type(group) == 'table' and group.name ~= name then result[#result + 1] = group end
+    end
+    return result
+end
+
 function Menu.openInventoryEntryEditor(kind, entry)
     entry = type(entry) == 'table' and entry or {}
     local saveCallback = callbacksForKind(kind)
-    local isItem = kind == 'item'
+    local isAmmo, isComponent = kind == 'ammo', kind == 'component'
     local currentJob, currentJobGrade = accessEntry(entry.access, 'job')
     local currentGang, currentGangGrade = accessEntry(entry.access, 'gang')
 
@@ -581,17 +560,45 @@ function Menu.openInventoryEntryEditor(kind, entry)
         { type = 'number', label = t('inputs.inventory_access_gang_grade'), min = 0, default = currentGangGrade },
     }
 
-    if isItem then
-        fields[#fields + 1] = { type = 'select', label = t('inputs.inventory_stack'), options = boolOptions(), default = boolDefault(entry.stack == true), required = true }
-        fields[#fields + 1] = { type = 'select', label = t('inputs.inventory_close'), options = boolOptions(), default = boolDefault(entry.close ~= false), required = true }
-        fields[#fields + 1] = { type = 'input', label = t('inputs.inventory_description'), default = entry.description or '' }
-        fields[#fields + 1] = { type = 'input', label = t('inputs.inventory_image'), default = (entry.client and entry.client.image) or entry.imageUrl or entry.localImage or '' }
-        fields[#fields + 1] = { type = 'textarea', label = t('inputs.inventory_buttons_json'), default = encodeBlock(entry.buttons), autosize = true }
-        fields[#fields + 1] = { type = 'textarea', label = t('inputs.inventory_client_json'), default = encodeBlock(entry.client), autosize = true }
-        fields[#fields + 1] = { type = 'textarea', label = t('inputs.inventory_server_json'), default = encodeBlock(entry.server), autosize = true }
-    else
-        fields[#fields + 1] = { type = 'input', label = t('inputs.inventory_description'), default = entry.description or '' }
+    local client = type(entry.client) == 'table' and library.table.clone(entry.client) or {}
+    local image = client.image or entry.imageUrl or entry.localImage or ''
+    local clientEvent, useTime = client.event, client.usetime
+    local componentList = {}
+    if isComponent and type(client.component) == 'table' then
+        for index, component in ipairs(client.component) do componentList[index] = tostring(component) end
     end
+    client.image, client.event, client.usetime = nil, nil, nil
+    if isComponent then client.component = nil end
+
+    local indexes = {}
+    local function add(key, field)
+        indexes[key] = #fields + 1
+        fields[indexes[key]] = field
+    end
+    local function toggle(key, label, default)
+        add(key, { type = 'select', label = t(label), options = boolOptions(), default = boolDefault(default), required = true })
+    end
+
+    add('description', { type = 'input', label = t('inputs.inventory_description'), default = entry.description or '' })
+    toggle('stack', 'inputs.inventory_stack', entry.stack == true or (isAmmo and entry.stack == nil))
+    toggle('close', 'inputs.inventory_close', entry.close == true or (not isComponent and entry.close == nil))
+    add('type', { type = 'input', label = t('inputs.inventory_entry_type'),
+        default = entry.type or (isComponent and PR.Inventory.ComponentDefaults.type or nil), required = isComponent })
+    if isComponent then
+        add('components', { type = 'textarea', label = t('inputs.inventory_weapon_components'),
+            description = t('inputs.inventory_weapon_components_description'), default = table.concat(componentList, '\n'), autosize = true })
+    end
+    add('event', { type = 'input', label = t('inputs.inventory_client_event'), default = clientEvent })
+    add('usetime', { type = 'number', label = t('inputs.inventory_client_usetime'), min = 0, step = 1, default = useTime })
+    add('image', { type = 'input', label = t('inputs.inventory_image'), default = image })
+    add('consume', { type = 'number', label = t('inputs.inventory_consume'), description = t('inputs.inventory_consume_description'),
+        min = 0, default = entry.consume })
+    add('degrade', { type = 'number', label = t('inputs.inventory_degrade'), min = 0, default = entry.degrade })
+    toggle('decay', 'inputs.inventory_decay', entry.decay == true)
+    toggle('allowArmed', 'inputs.inventory_allow_armed', entry.allowArmed == true)
+    add('client', { type = 'textarea', label = t('inputs.inventory_client_json'), default = encodeBlock(client), autosize = true })
+    add('server', { type = 'textarea', label = t('inputs.inventory_server_json'), default = encodeBlock(entry.server), autosize = true })
+    add('buttons', { type = 'textarea', label = t('inputs.inventory_buttons_json'), default = encodeBlock(entry.buttons), autosize = true })
 
     local tiersOk, tiers = awaitServer(PR.Vip.Callbacks.getTiers)
     if not tiersOk or type(tiers) ~= 'table' then
@@ -618,50 +625,48 @@ function Menu.openInventoryEntryEditor(kind, entry)
     local result = inputDialog(entry.name and t('menu.inventory.edit_' .. kind) or t('menu.inventory.create_' .. kind), fields)
     if not result then return Menu.openInventoryEntries(kind) end
 
-    local payload = {
-        name = entry.name or result[1],
-        label = result[2],
-        weight = tonumber(result[3]) or 0,
-        active = boolValue(result[4]),
-        access = {
-            vips = type(result[vipField]) == 'table' and result[vipField] or {},
-            jobs = tostring(result[5] or '') ~= '' and {
-                {
-                    name = result[5],
-                    grade = tonumber(result[6]) or 0,
-                },
-            } or {},
-            gangs = tostring(result[7] or '') ~= '' and {
-                {
-                    name = result[7],
-                    grade = tonumber(result[8]) or 0,
-                },
-            } or {},
-        },
-    }
-
-    if isItem then
-        local buttonsOk, buttons = decodeBlock(result[13], 'buttons')
-        local clientOk, clientData = decodeBlock(result[14], 'client')
-        local serverOk, serverData = decodeBlock(result[15], 'server')
-
-        if not buttonsOk or not clientOk or not serverOk then
-            return Menu.openInventoryEntryEditor(kind, entry)
-        end
-
-        payload.stack = boolValue(result[9])
-        payload.close = boolValue(result[10])
-        payload.description = result[11]
-        payload.client = clientData
-        if tostring(result[12] or '') ~= '' then
-            payload.client = payload.client or {}
-            payload.client.image = result[12]
-        end
-        payload.buttons = buttons
-        payload.server = serverData
-    else
-        payload.description = result[9]
+    local buttonsOk, buttons = decodeBlock(result[indexes.buttons], 'buttons')
+    local clientOk, clientData = decodeBlock(result[indexes.client], 'client')
+    local serverOk, serverData = decodeBlock(result[indexes.server], 'server')
+    if not buttonsOk or not clientOk or not serverOk then
+        return Menu.openInventoryEntryEditor(kind, entry)
     end
+
+    local payload = library.table.clone(entry)
+    payload.name = entry.name or result[1]
+    payload.label = result[2]
+    payload.weight = tonumber(result[3]) or 0
+    payload.active = boolValue(result[4])
+    local previousAccess = type(entry.access) == 'table' and entry.access or {}
+    payload.access = {
+        vips = type(result[vipField]) == 'table' and result[vipField] or {},
+        jobs = editableAccessList(previousAccess.jobs, result[5], result[6]),
+        gangs = editableAccessList(previousAccess.gangs, result[7], result[8]),
+    }
+    payload.stack = boolValue(result[indexes.stack])
+    payload.close = boolValue(result[indexes.close])
+    payload.description = result[indexes.description]
+    payload.type = result[indexes.type] ~= '' and result[indexes.type] or nil
+    payload.consume = tonumber(result[indexes.consume])
+    payload.degrade = tonumber(result[indexes.degrade])
+    payload.decay = boolValue(result[indexes.decay])
+    payload.allowArmed = boolValue(result[indexes.allowArmed])
+    payload.buttons, payload.server = buttons, serverData
+
+    clientData = clientData or {}
+    local newImage = result[indexes.image] or ''
+    if newImage ~= image then payload.image, payload.imageUrl, payload.localImage = nil, nil, nil end
+    clientData.image = newImage ~= '' and newImage or nil
+    local event = result[indexes.event]
+    clientData.event = event ~= '' and event or nil
+    clientData.usetime = tonumber(result[indexes.usetime])
+    if isComponent then
+        clientData.component = {}
+        for component in tostring(result[indexes.components] or ''):gmatch('[^,%s]+') do
+            clientData.component[#clientData.component + 1] = tonumber(component) or component
+        end
+    end
+    payload.client = next(clientData) and clientData or (entry.client and {})
 
     local ok = runInventoryAction(saveCallback, 'notify.inventory.save_failed', payload)
     native.setTimeout(400, function()

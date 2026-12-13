@@ -1,0 +1,1 @@
+O núcleo do Forge contém módulos derivados de qbx_core. A autoria e a licença originais constam em LICENSE-QBX. Os avisos de terceiros incorporados aos arquivos de origem acompanham esses arquivos.

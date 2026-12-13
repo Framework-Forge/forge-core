@@ -182,7 +182,7 @@ end
 
 local function placeBed(existing)
     local devtools = library.fivem and (library.fivem.devtools or library.fivem.devTools)
-    if not devtools or type(devtools.placeAnimatedPed) ~= 'function' then
+    if not devtools or type(devtools.placePed) ~= 'function' then
         Shared.notify({description=t('editor_unavailable'), type='error'})
         return Menu.openAutoMedicBeds()
     end
@@ -201,7 +201,10 @@ local function placeBed(existing)
     animation.label = t('lying_pose')
     animation.animDict, animation.animName, animation.flag = animation.dict, animation.clip, animation.flags
     Shared.notify({description=t('placement_hint'), type='inform'})
-    local started = devtools.placeAnimatedPed('mp_m_freemode_01', 1, {animation}, function(result)
+    local options = {
+        animations={animation}, showPlacementGuides=false, freezePlayer=true, previewAlpha=210, moveSpeed=0.6,
+    }
+    local function finish(result)
         if not result then return Menu.openAutoMedicBeds() end
         local position = result.coords or result
         saveBed({
@@ -209,7 +212,27 @@ local function placeBed(existing)
             label=form[1], model=form[2], coords={x=position.x,y=position.y,z=position.z},
             heading=result.heading or 0, exit=exit, exitHeading=exitHeading, prison=existing and existing.prison == true,
         })
-    end, {freezePlayer=true, previewAlpha=210, moveSpeed=0.6})
+    end
+
+    local started
+    if ports.world then
+        local completed, placement
+        started = ports.world(function()
+            local opened = devtools.placePed('mp_m_freemode_01', 1, function(result)
+                completed, placement = true, result
+            end, options)
+            if not opened then return false end
+            while not completed and ports.worldActive() do native.Wait(0) end
+            if not completed then devtools.stop() end
+            return completed
+        end)
+        if started then return finish(placement) end
+        if not ports.worldActive() then return end
+    else
+        if library.menus and library.menus.HideContext then library.menus.HideContext(false) end
+        started = devtools.placePed('mp_m_freemode_01', 1, finish, options)
+    end
+
     if not started then
         Shared.notify({description=t('editor_unavailable'), type='error'})
         Menu.openAutoMedicBeds()

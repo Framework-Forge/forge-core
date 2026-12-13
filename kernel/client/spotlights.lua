@@ -175,7 +175,7 @@ local function hideText()
     if library and library.HideTextUI then library.HideTextUI() end
 end
 
-local function raycastPoint(label, fromPoint)
+local function raycastPoint(label, fromPoint, isActive)
     if not library or not library.raycast or not library.raycast.FromCamera then
         return nil, 'raycast_unavailable'
     end
@@ -185,7 +185,7 @@ local function raycastPoint(label, fromPoint)
 
     setText(label)
 
-    while not captured and not cancelled do
+    while not captured and not cancelled and (not isActive or isActive()) do
         Wait(0)
         DisableControlAction(0, 24, true)
         DisableControlAction(0, 25, true)
@@ -220,7 +220,7 @@ local function raycastPoint(label, fromPoint)
 
     hideText()
 
-    if cancelled then return nil, 'cancelled' end
+    if not captured or cancelled then return nil, 'cancelled' end
     return captured
 end
 
@@ -233,7 +233,7 @@ local function editorText(data)
     })
 end
 
-local function fineTune(data)
+local function fineTune(data, isActive)
     Spotlights.editorActive = true
     local repeatState = {}
 
@@ -260,7 +260,7 @@ local function fineTune(data)
         return false
     end
 
-    while Spotlights.editorActive do
+    while Spotlights.editorActive and (not isActive or isActive()) do
         Wait(0)
         DisableControlAction(0, 24, true)
         DisableControlAction(0, 25, true)
@@ -312,21 +312,34 @@ local function fineTune(data)
         end
     end
 
+    Spotlights.editorActive = false
     hideText()
     return false, 'cancelled'
 end
 
-function Spotlights.createLight(groupId, defaults, onFinish)
+local function captureLightPoints(isActive)
+    local origin, originError = raycastPoint(t('menu.spotlights.capture_origin'), nil, isActive)
+    if not origin then return nil, originError end
+
+    local target, targetError = raycastPoint(t('menu.spotlights.capture_target'), origin, isActive)
+    if not target then return nil, targetError end
+    return origin, target
+end
+
+function Spotlights.createLight(groupId, defaults, onFinish, editor)
     if Spotlights.editorActive then return false, 'editor_active' end
 
     defaults = type(defaults) == 'table' and defaults or {}
-    local origin, originError = raycastPoint(t('menu.spotlights.capture_origin'))
-    if not origin then return false, originError end
+    local origin, target
+    if editor then
+        origin, target = editor.world(captureLightPoints, editor.isActive)
+    else
+        origin, target = captureLightPoints()
+    end
+    if not origin then return false, target or 'cancelled' end
 
-    local target, targetError = raycastPoint(t('menu.spotlights.capture_target'), origin)
-    if not target then return false, targetError end
-
-    local result = library.menus.InputDialog(t('menu.spotlights.new_light'), {
+    local inputDialog = editor and editor.inputDialog or library.menus.InputDialog
+    local result = inputDialog(t('menu.spotlights.new_light'), {
         { type = 'input', label = t('inputs.spotlight_name'), default = defaults.name or t('spotlights.default_light'), required = true },
         { type = 'select', label = t('inputs.spotlight_enabled'), options = {
             { value = 'true', label = t('common.yes') },
@@ -354,14 +367,19 @@ function Spotlights.createLight(groupId, defaults, onFinish)
         radius = tonumber(result[7]) or 20.0,
     }
 
-    local confirmed, tuned = fineTune(data)
+    local confirmed, tuned
+    if editor then
+        confirmed, tuned = editor.world(fineTune, data, editor.isActive)
+    else
+        confirmed, tuned = fineTune(data)
+    end
     if not confirmed then return false, tuned end
 
     if onFinish then onFinish(tuned) end
     return true, tuned
 end
 
-function Spotlights.editLight(light, onFinish)
+function Spotlights.editLight(light, onFinish, isActive)
     light = type(light) == 'table' and light or {}
     local confirmed, tuned = fineTune({
         id = light.id,
@@ -375,7 +393,7 @@ function Spotlights.editLight(light, onFinish)
         brightness = light.brightness,
         hardness = light.hardness,
         radius = light.radius,
-    })
+    }, isActive)
 
     if not confirmed then return false, tuned end
     if onFinish then onFinish(tuned) end

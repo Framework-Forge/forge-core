@@ -14,6 +14,10 @@ local showContext = Shared.showContext
 local inputDialog = Shared.inputDialog
 local awaitServer = Shared.awaitServer
 local notifyFailure = Shared.notifyFailure
+local function runEditor(start, ...)
+    if not ports.worldWhile then return start(...) end
+    return ports.worldWhile(function() return Npcs.placementActive end, start, ...)
+end
 local alertDialog = Shared.alertDialog
 
 local function notify(description, notifyType)
@@ -28,7 +32,7 @@ local function notify(description, notifyType)
 end
 
 local function fetchPayload()
-    local ok, payload = awaitServer(PR.Npcs.Callbacks.getAll)
+    local ok, payload = awaitServer(PR.Npcs.Callbacks.getAdmin)
     if not ok then
         notifyFailure('notify.npcs.load_failed', payload)
         return nil
@@ -313,7 +317,7 @@ local function choosePedModel(group, search, page)
                     return
                 end
 
-                local created, error = Npcs.createPreview(ped.model, group.id, tostring(result[1] or ''), tostring(result[2] or ''), function()
+                local created, error = runEditor(Npcs.createPreview, ped.model, group.id, tostring(result[1] or ''), tostring(result[2] or ''), function()
                     SetTimeout(600, function()
                         Menu.openNpcsGroup(group.id, group.name)
                     end)
@@ -768,7 +772,7 @@ function Menu.openNpcActions(npcId)
                 icon = 'arrows-move',
                 onSelect = function()
                     Npcs.setOutline(npcId, false)
-                    Npcs.edit(npcId)
+                    runEditor(Npcs.edit, npcId)
                 end,
             },
             {
@@ -820,13 +824,20 @@ function Menu.openNpcActions(npcId)
     })
 end
 
-if library and library.command then
+if not ports.worldWhile and library and library.command then
     describeCommand('pr', PR.Npcs.Command or 'npcspawner', {
         help = t('commands.npcs_help'),
+        access = 'admin',
+        restricted = true,
+        ace = PR.AdminAce or 'forge-core.admin',
+        canAccess = function()
+            local ok, payload = awaitServer(PR.Npcs.Callbacks.getAdmin)
+            return ok == true and type(payload) == 'table'
+        end,
     }, function()
         Menu.openNpcsMenu()
     end)
-else
+elseif not ports.worldWhile then
     describeCommand('native', PR.Npcs.Command or 'npcspawner', function()
         Menu.openNpcsMenu()
     end, false)

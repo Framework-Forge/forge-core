@@ -53,7 +53,7 @@ markAdmin(PR.Vinewood and PR.Vinewood.Callbacks)
 markAdmin(PR.Weapons and PR.Weapons.Callbacks)
 markAdmin(PR.Weather and PR.Weather.Callbacks)
 markSelected(PR.AutoMedic and PR.AutoMedic.Callbacks, {
-    'getSettings', 'saveSettings',
+    'getSettings', 'saveSettings', 'saveBed', 'deleteBed',
 })
 
 markSelected(PR.Job and PR.Job.Callbacks, {

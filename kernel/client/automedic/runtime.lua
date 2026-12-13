@@ -39,6 +39,7 @@ return function(ports)
     local GetHeadingFromVector_2d=assert(native.GetHeadingFromVector_2d,'GetHeadingFromVector_2d port required')
     local GetOffsetFromEntityInWorldCoords=assert(native.GetOffsetFromEntityInWorldCoords,'GetOffsetFromEntityInWorldCoords port required')
     local GetPedCauseOfDeath=assert(native.GetPedCauseOfDeath,'GetPedCauseOfDeath port required')
+    local GetPedBoneCoords=native.GetPedBoneCoords
     local GetWeapontypeGroup=assert(native.GetWeapontypeGroup,'GetWeapontypeGroup port required')
     local HasAnimDictLoaded=assert(native.HasAnimDictLoaded,'HasAnimDictLoaded port required')
     local HasModelLoaded=assert(native.HasModelLoaded,'HasModelLoaded port required')
@@ -287,17 +288,22 @@ local function getTreatmentPosition(medic, playerPed)
     local config = PR.AutoMedic.Npc.treatmentPosition or {}
     local sideOffset = math.abs(tonumber(config.sideOffset) or 0.72)
     local forwardOffset = tonumber(config.forwardOffset) or 0.18
-    local verticalOffset = tonumber(config.verticalOffset) or 0.0
     local medicCoords = GetEntityCoords(medic)
     local playerCoords = GetEntityCoords(playerPed)
-    local right = GetOffsetFromEntityInWorldCoords(playerPed, sideOffset, forwardOffset, verticalOffset)
-    local left = GetOffsetFromEntityInWorldCoords(playerPed, -sideOffset, forwardOffset, verticalOffset)
-    local target = #(medicCoords - right) <= #(medicCoords - left) and right or left
-    -- O corpo ja esta sobre uma superficie valida. Consultar groundZ aqui pode
-    -- retornar o piso inferior de interiores, pontes e MLOs ainda sem colisao.
-    target = vector3(target.x, target.y, playerCoords.z)
+    local anchor = GetOffsetFromEntityInWorldCoords(playerPed, 0.0, forwardOffset, 0.0)
+    local chest = GetPedBoneCoords and GetPedBoneCoords(playerPed, 24818, 0.0, 0.0, 0.0) -- SKEL_Spine3
+    if chest then
+        local dx, dy = chest.x - playerCoords.x, chest.y - playerCoords.y
+        local distanceSquared = dx * dx + dy * dy
+        if distanceSquared >= 0.01 and distanceSquared <= 1.44 then anchor = chest end
+    end
 
-    local heading = GetHeadingFromVector_2d(playerCoords.x - target.x, playerCoords.y - target.y)
+    -- The chest anchors the animation in the XY plane. Keep the patient's floor height in MLOs.
+    local side = GetOffsetFromEntityInWorldCoords(playerPed, sideOffset, 0.0, 0.0) - playerCoords
+    local right = vector3(anchor.x + side.x, anchor.y + side.y, playerCoords.z)
+    local left = vector3(anchor.x - side.x, anchor.y - side.y, playerCoords.z)
+    local target = #(medicCoords - right) <= #(medicCoords - left) and right or left
+    local heading = GetHeadingFromVector_2d(anchor.x - target.x, anchor.y - target.y)
     return target, heading
 end
 
@@ -369,13 +375,13 @@ local function alignMedicForTreatment(medic, playerPed)
         Wait(50)
     end
 
-    local distance = #(GetEntityCoords(medic) - target)
-    if distance > snapDistance then return false end
+    if not state.active or not DoesEntityExist(medic) or PlayerPedId() ~= playerPed or not isDead() then
+        return false
+    end
+    if #(GetEntityCoords(medic) - target) > snapDistance then return false end
 
     ClearPedTasksImmediately(medic)
-    if distance > exactDistance then
-        SetEntityCoordsNoOffset(medic, target.x, target.y, target.z + 0.02, false, false, false)
-    end
+    SetEntityCoordsNoOffset(medic, target.x, target.y, target.z + 0.02, false, false, false)
     SetEntityHeading(medic, heading)
     FreezeEntityPosition(medic, true)
     return true
@@ -393,9 +399,17 @@ local function performTreatment()
         if isDead() then return hospitalFallback('npc_lost') end
         return cancelTreatment()
     end
+    local token = state.token
     preparePatientForTreatment(playerPed)
     playerPed = PlayerPedId()
-    if not alignMedicForTreatment(medic, playerPed) then
+    Wait(200) -- Let the patient's CPR pose move the chest bone before sampling it.
+    if state.token ~= token or state.ped ~= medic then return end
+    if not state.active or PlayerPedId() ~= playerPed or not isDead() then return cancelTreatment() end
+    if not DoesEntityExist(medic) then return hospitalFallback('npc_lost') end
+    local aligned = alignMedicForTreatment(medic, playerPed)
+    if state.token ~= token or state.ped ~= medic then return end
+    if not aligned then
+        if not state.active or PlayerPedId() ~= playerPed or not isDead() then return cancelTreatment() end
         return hospitalFallback('alignment_failed')
     end
     Wait(100)
@@ -638,20 +652,25 @@ local function playWakeupAnimation(ped)
         and (config.maleDict or 'anim@scripted@heist@ig25_beach@male@')
         or (config.femaleDict or 'anim@scripted@heist@ig25_beach@heeled@')
 
-    if not IsScreenFadedOut() then
-        DoScreenFadeOut(500)
-        while not IsScreenFadedOut() do Wait(10) end
+    if not requestAnimation(dict, 10000) or PlayerPedId() ~= ped or not DoesEntityExist(ped) then
+        if not IsScreenFadedIn() then DoScreenFadeIn(500) end
+        return
     end
 
-    SetEntityCoords(ped, pos.x, pos.y, sceneZ, false, false, false, true)
-    SetEntityHeading(ped, heading)
-    FreezeEntityPosition(ped, true)
+    if not IsScreenFadedOut() then
+        DoScreenFadeOut(500)
+        local deadline = GetGameTimer() + 1500
+        while not IsScreenFadedOut() and GetGameTimer() < deadline do Wait(10) end
+    end
 
-    if not requestAnimation(dict, 10000) then
-        FreezeEntityPosition(ped, false)
+    if PlayerPedId() ~= ped or not DoesEntityExist(ped) then
+        RemoveAnimDict(dict)
         DoScreenFadeIn(500)
         return
     end
+    SetEntityCoords(ped, pos.x, pos.y, sceneZ, false, false, false, true)
+    SetEntityHeading(ped, heading)
+    FreezeEntityPosition(ped, true)
 
     local scene = NetworkCreateSynchronisedScene(pos.x, pos.y, sceneZ, 0.0, 0.0, heading, 2, false, false, 1.0, 0.0, 1.0)
     NetworkAddPedToSynchronisedScene(ped, scene, dict, 'action', 8.0, -8.0, 0, 0, 1000.0, 0)
@@ -675,12 +694,12 @@ local function playWakeupAnimation(ped)
     RemoveAnimDict(dict)
 end
 
-local function applyReviveHealth(ped)
+local function applyReviveHealth(ped, fullRecovery)
     local baseHealth = 100
     local maxHealth = math.max(baseHealth + 1, GetEntityMaxHealth(ped))
     local revivePercent = math.max(1, math.min(tonumber(state.settings.reviveHealthPercent) or 10, 100))
     local reviveHealth = baseHealth + math.floor((maxHealth - baseHealth) * (revivePercent / 100) + 0.5)
-    SetEntityHealth(ped, reviveHealth)
+    SetEntityHealth(ped, fullRecovery and maxHealth or reviveHealth)
     kernel.RefreshNativeStatus()
     SetEntityInvincible(ped, false)
     FreezeEntityPosition(ped, false)
@@ -693,8 +712,17 @@ local function applyReviveHealth(ped)
     kernel.SetDeathPoseOverride(false)
 end
 
-network(PR.AutoMedic.Events.revive, function(hospital)
+network(PR.AutoMedic.Events.revive, function(hospital, fullRecovery)
     if native.source() ~= 65535 then return end
+    fullRecovery = fullRecovery == true
+    if state.wakingUp then
+        if fullRecovery and not isNativeDead() then
+            local ped = PlayerPedId()
+            SetEntityHealth(ped, GetEntityMaxHealth(ped))
+            kernel.RefreshNativeStatus()
+        end
+        return
+    end
     markRevived()
     if hospital then
         state.reviveGraceUntil = GetGameTimer() + 15000
@@ -705,11 +733,13 @@ network(PR.AutoMedic.Events.revive, function(hospital)
     local coords, heading = GetEntityCoords(oldPed), GetEntityHeading(oldPed)
     NetworkResurrectLocalPlayer(coords.x, coords.y, coords.z, heading, true, true, false)
     local ped = PlayerPedId()
-    applyReviveHealth(ped)
+    applyReviveHealth(ped, fullRecovery)
     markRevived()
+    state.wakingUp = true
 
     CreateThread(function()
         playWakeupAnimation(ped)
+        state.wakingUp = false
         kernel.RefreshNativeStatus()
     end)
 end)

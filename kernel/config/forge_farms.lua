@@ -32,6 +32,7 @@ PR.Farms.AnimationPresets = {
 
 PR.Farms.Callbacks = {
     getAll = 'forge-core:server:farms:getAll',
+    getAdmin = 'forge-core:server:farms:getAdmin',
     saveSettings = 'forge-core:server:farms:saveSettings',
     createFarm = 'forge-core:server:farms:createFarm',
     updateFarm = 'forge-core:server:farms:updateFarm',

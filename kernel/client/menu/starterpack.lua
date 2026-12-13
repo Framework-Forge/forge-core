@@ -15,7 +15,7 @@ local boolDefault = Shared.boolDefault
 local boolOptions = Shared.boolOptions
 
 local function fetchPayload()
-    local ok, payload = awaitServer(PR.Starterpack.Callbacks.getAll)
+    local ok, payload = awaitServer(PR.Starterpack.Callbacks.getAdmin)
     if not ok then
         notifyFailure('notify.starterpack.load_failed', payload)
         return nil
@@ -27,6 +27,49 @@ local function fetchPayload()
     payload.prologue = type(payload.prologue) == 'table' and payload.prologue or {}
     payload.prologue.stops = type(payload.prologue.stops) == 'table' and payload.prologue.stops or {}
     return payload
+end
+
+local function adminOptions(kind)
+    local ok, options = awaitServer(PR.Starterpack.Callbacks.getAdminOptions, kind)
+    if not ok then
+        notifyFailure('notify.starterpack.load_failed', options)
+        return nil
+    end
+    return options
+end
+
+local function itemSelect(label, current)
+    local options = adminOptions('items')
+    if not options then return nil end
+    if current and current ~= '' then
+        local found = false
+        for _, option in ipairs(options) do
+            if option.value == current then found = true break end
+        end
+        if not found then options[#options + 1] = { value = current, label = current } end
+    end
+    return { type = 'select', label = t(label), options = options, default = current, searchable = true, required = true }
+end
+
+local function selectOnlinePlayer(title)
+    local players = adminOptions('players')
+    if not players then return nil end
+    if #players == 0 then
+        Shared.notify({ title = t('starterpack.title'), description = t('notify.starterpack.no_online_players'), type = 'inform' })
+        return nil
+    end
+
+    local options = {}
+    for i, entry in ipairs(players) do
+        options[i] = { value = entry.value, label = entry.label }
+    end
+    local result = inputDialog(t(title), {
+        { type = 'select', label = t('menu.starterpack.online_player'), options = options, searchable = true, required = true },
+    })
+    if not result then return nil end
+    for _, entry in ipairs(players) do
+        if entry.value == result[1] then return entry end
+    end
 end
 
 local function notifySuccess(key, data)
@@ -164,6 +207,13 @@ function Menu.openStarterpackSettings(settings)
             default = boolDefault(settings.autoGiveOnFirstJoin == true),
             required = true,
         },
+        {
+            type = 'select',
+            label = t('inputs.starterpack_interaction'),
+            options = { { value = 'target', label = 'Target' }, { value = 'interact', label = 'Interact' } },
+            default = settings.interaction == 'interact' and 'interact' or 'target',
+            required = true,
+        },
     })
 
     if not result then return Menu.openStarterpackMenu() end
@@ -172,6 +222,7 @@ function Menu.openStarterpackSettings(settings)
         enabled = boolValue(result[1]),
         oncePerCharacter = boolValue(result[2]),
         autoGiveOnFirstJoin = boolValue(result[3]),
+        interaction = result[4],
     })
 
     if not ok then
@@ -259,13 +310,10 @@ function Menu.openStarterpackItemEditor(item)
         if ok and encoded then metadataText = encoded end
     end
 
+    local itemField = itemSelect('inputs.item_name', item.name)
+    if not itemField then return Menu.openStarterpackItems() end
     local result = inputDialog(item.id and t('menu.starterpack.edit_item') or t('menu.starterpack.add_item'), {
-        {
-            type = 'input',
-            label = t('inputs.item_name'),
-            default = item.name or '',
-            required = true,
-        },
+        itemField,
         {
             type = 'input',
             label = t('inputs.item_label'),
@@ -330,9 +378,19 @@ function Menu.openStarterpackActions()
                 description = t('menu.starterpack.claim_self_description'),
                 icon = 'gift',
                 onSelect = function()
-                    local ok, response = awaitServer(PR.Starterpack.Callbacks.claim)
-                    if not ok then notifyFailure('notify.starterpack.claim_failed', response) end
-                    Menu.openStarterpackActions()
+                    local ok, response = awaitServer(PR.Starterpack.Callbacks.testSelf)
+                    if not ok then return notifyFailure('notify.starterpack.prologue_start_failed', response) end
+
+                    local starterpack = ports.starterpack
+                    if ports.worldWhile then
+                        ok, response = ports.worldWhile(function() return starterpack.testActive end,
+                            starterpack.startTest, response, ports.worldActive)
+                    else
+                        if library.menus and library.menus.HideContext then library.menus.HideContext(false) end
+                        ok, response = starterpack.startTest(response)
+                        if not ok then Menu.openStarterpackActions() end
+                    end
+                    if not ok then notifyFailure('notify.starterpack.prologue_start_failed', response) end
                 end,
             },
             {
@@ -340,12 +398,9 @@ function Menu.openStarterpackActions()
                 description = t('menu.starterpack.give_player_description'),
                 icon = 'person-plus-fill',
                 onSelect = function()
-                    local result = inputDialog(t('menu.starterpack.give_player'), {
-                        { type = 'number', label = t('inputs.target_source'), required = true, min = 1 },
-                    })
-
-                    if result then
-                        local ok, response = awaitServer(PR.Starterpack.Callbacks.giveToPlayer, tonumber(result[1]))
+                    local target = selectOnlinePlayer('menu.starterpack.give_player')
+                    if target then
+                        local ok, response = awaitServer(PR.Starterpack.Callbacks.giveToPlayer, tonumber(target.value), target.citizenid)
                         if not ok then notifyFailure('notify.starterpack.give_failed', response) end
                     end
 
@@ -357,12 +412,9 @@ function Menu.openStarterpackActions()
                 description = t('menu.starterpack.reset_claim_description'),
                 icon = 'arrow-counterclockwise',
                 onSelect = function()
-                    local result = inputDialog(t('menu.starterpack.reset_claim'), {
-                        { type = 'input', label = t('inputs.citizenid'), required = true },
-                    })
-
-                    if result then
-                        local ok, response = awaitServer(PR.Starterpack.Callbacks.resetClaim, result[1])
+                    local target = selectOnlinePlayer('menu.starterpack.reset_claim')
+                    if target then
+                        local ok, response = awaitServer(PR.Starterpack.Callbacks.resetClaim, target.citizenid, tonumber(target.value))
                         if not ok then notifyFailure('notify.starterpack.reset_failed', response) end
                     end
 
@@ -441,6 +493,21 @@ function Menu.openStarterpackPrologue()
     })
 end
 
+local function placePreview(place, model, onFinish, options)
+    if not ports.world then return place(model, 1, onFinish, options) end
+    local completed, point
+    local started = ports.world(function()
+        if not place(model, 1, function(placement)
+            point, completed = placement, true
+        end, options) then return false end
+        while not completed and ports.worldActive() do native.Wait(0) end
+        if not completed and library.devtools.stop then library.devtools.stop() end
+        return completed
+    end)
+    if started and ports.worldActive() then onFinish(point) end
+    return started
+end
+
 function Menu.placeStarterpackVehicle(prologue)
     prologue = type(prologue) == 'table' and prologue or {}
     if not library or not library.devtools or not library.devtools.placeVehicle then
@@ -448,7 +515,7 @@ function Menu.placeStarterpackVehicle(prologue)
         return Menu.openStarterpackPrologue()
     end
 
-    local started = library.devtools.placeVehicle(prologue.vehicleModel or 'asea', 1, function(placement)
+    local started = placePreview(library.devtools.placeVehicle, prologue.vehicleModel or 'asea', function(placement)
         if not placement then
             notifyStarterpack('notify.starterpack.placement_cancelled', 'inform')
             return Menu.openStarterpackPrologue()
@@ -488,7 +555,7 @@ function Menu.placeStarterpackLamar(prologue)
         return Menu.openStarterpackPrologue()
     end
 
-    local started = library.devtools.placePed(prologue.lamarModel or 'ig_lamardavis', 1, function(placement)
+    local started = placePreview(library.devtools.placePed, prologue.lamarModel or 'ig_lamardavis', function(placement)
         if not placement then
             notifyStarterpack('notify.starterpack.placement_cancelled', 'inform')
             return Menu.openStarterpackPrologue()
@@ -658,6 +725,15 @@ function Menu.openStarterpackStop(stop)
                 }),
                 icon = 'camera-video-fill',
                 onSelect = function()
+                    if ports.worldWhile then
+                        local starterpack = ports.starterpack
+                        local ok, reason = ports.worldWhile(function() return starterpack.cameraEditor ~= nil end,
+                            starterpack.openStopKeyframer, stop, ports.worldActive)
+                        if not ok and reason == 'editor_busy' then
+                            notifyStarterpack('notify.starterpack.keyframe_busy', 'error')
+                        end
+                        return
+                    end
                     if library and library.menus and library.menus.HideContext then library.menus.HideContext(false) end
                     TriggerEvent(PR.Starterpack.Events.editStopKeyframes, stop)
                 end,
@@ -772,13 +848,10 @@ function Menu.openStarterpackRewardEditor(stop, rewardIndex)
     local reward = rewardIndex and stop.rewards[rewardIndex] or {}
     reward = type(reward) == 'table' and reward or {}
 
+    local itemField = itemSelect('inputs.reward_item', reward.item)
+    if not itemField then return Menu.openStarterpackStopRewards(stop) end
     local result = inputDialog(rewardIndex and t('menu.starterpack.edit_reward') or t('menu.starterpack.add_reward'), {
-        {
-            type = 'input',
-            label = t('inputs.reward_item'),
-            default = reward.item or '',
-            required = true,
-        },
+        itemField,
         {
             type = 'number',
             label = t('inputs.reward_count'),

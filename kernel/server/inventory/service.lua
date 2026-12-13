@@ -1,3 +1,5 @@
+local parseDefinitionText = require 'kernel.server.inventory.definition'
+
 -- Complete inactive installed InventoryService; custom OX mutations are future PR integration contracts.
 return function(ports)
     local PR, services = {Inventory=assert(ports.config),AdminAce=ports.adminAce,NotifyPos=ports.notifyPosition}, assert(ports.services)
@@ -303,13 +305,13 @@ local function syncInventoryEntry(group, name, entry)
         item.name = name
 
         if group == 'ammo' then
-            item.stack = true
+            item.stack = item.stack ~= false
             item.ammo = true
-            item.close = true
+            item.close = item.close ~= false
         elseif group == 'components' then
-            item.stack = false
+            item.stack = item.stack == true
             item.component = true
-            item.close = false
+            item.close = item.close == true
         end
 
         integrations.setItemDefinition(name, item, true)
@@ -629,6 +631,22 @@ local function normalizeItem(data, fallbackName)
     return item
 end
 
+local function validComponentList(components)
+    if type(components) ~= 'table' then return false end
+    for index, component in pairs(components) do
+        if type(index) ~= 'number' or index % 1 ~= 0 or index < 1 or index > #components then return false end
+        if type(component) == 'number' then
+            if component % 1 ~= 0 or component < -2147483648 or component > 4294967295 then return false end
+        elseif type(component) ~= 'string' or not component:match('^[%w_]+$') then
+            return false
+        end
+    end
+    for index = 1, #components do
+        if components[index] == nil then return false end
+    end
+    return true
+end
+
 local function normalizeInventoryEntry(data, fallbackName, defaults)
     if type(data) ~= 'table' then return nil, 'invalid_entry' end
 
@@ -644,6 +662,24 @@ local function normalizeInventoryEntry(data, fallbackName, defaults)
     entry.weight = tonumber(entry.weight) or 0
     entry.active = entry.active ~= false
     entry.access = normalizeAccess(entry.access)
+    if entry.client ~= nil and type(entry.client) ~= 'table' then return nil, 'invalid_client' end
+    if entry.client then
+        local client = entry.client
+        if client.image ~= nil and type(client.image) ~= 'string' then return nil, 'invalid_image' end
+        if client.event ~= nil and type(client.event) ~= 'string' then return nil, 'invalid_client_event' end
+        if client.usetime ~= nil then
+            local duration = tonumber(client.usetime)
+            if not duration or duration < 0 or duration % 1 ~= 0 then return nil, 'invalid_usetime' end
+            client.usetime = duration
+        end
+    end
+    if defaults == PR.Inventory.ComponentDefaults then
+        if type(entry.type) ~= 'string' or trim(entry.type) == '' then return nil, 'invalid_component_type' end
+        entry.type = trim(entry.type)
+        entry.client = entry.client or {}
+        if entry.client.component == nil then entry.client.component = {} end
+        if not validComponentList(entry.client.component) then return nil, 'invalid_components' end
+    end
 
     return entry
 end
@@ -910,112 +946,143 @@ function Service.setComponentActive(source, name, active)
     return setInventoryEntryActive(source, 'components', name, active)
 end
 
-local function parseSnippet(snippet)
-    snippet = tostring(snippet or '')
-    if snippet == '' then return nil, 'empty_definition' end
+local sections = { item = 'items', weapon = 'weapons', component = 'components', ammo = 'ammo' }
 
-    snippet = snippet:gsub('`([^`]+)`', function(model)
-        return string.format('%q', model)
-    end)
-
-    local source
-    if snippet:find('^%s*return') then
-        source = snippet
-    elseif snippet:find('^%s*{') then
-        source = 'return ' .. snippet
-    else
-        source = ('return { %s }'):format(snippet)
+local function collectDefinitions(parsed, kind)
+    if parsed.name ~= nil then
+        if type(parsed.name) ~= 'string' or trim(parsed.name) == '' then return nil, 'missing_name' end
+        return { parsed }
     end
 
-    local env = {
-        T = function(key) return key end,
-        vec3 = function(x, y, z) return { x = x, y = y, z = z } end,
-        vector3 = function(x, y, z) return { x = x, y = y, z = z } end,
-    }
+    local selected, wrapped
+    for key, entry in pairs(parsed) do
+        if type(key) == 'string' and type(entry) == 'table' and entry.name == nil and entry.label == nil then
+            local lower = key:lower()
+            if lower == 'weapons' or lower == 'components' or lower == 'ammo' or lower == 'items' or lower == 'tints' then
+                wrapped = true
+                if lower == sections[kind] then selected = entry end
+            elseif lower == 'entries' then
+                wrapped = true
+                selected = entry
+            end
+        end
+    end
+    if wrapped and not selected then return nil, 'no_definitions' end
 
-    local chunk, loadErr = compile(source, '@forge_inventory_paste', 't', env)
-    if not chunk then return nil, loadErr or 'parse_failed' end
+    local entries = {}
+    for key, entry in pairs(selected or parsed) do
+        if type(entry) ~= 'table' then return nil, 'invalid_entry' end
+        if entry.name == nil and type(key) == 'string' then entry.name = key end
+        if type(entry.name) ~= 'string' or trim(entry.name) == '' then return nil, 'missing_name' end
 
-    local ok, result = pcall(chunk)
-    if not ok or type(result) ~= 'table' then return nil, result or 'parse_failed' end
+        local name = entry.name:lower()
+        local isWeapon = name:match('^weapon_') or name:match('^gadget_')
+        local isComponent = name:match('^at_') or (type(entry.client) == 'table' and entry.client.component ~= nil)
+        local isAmmo = name:match('^ammo%-')
+        local skip = not wrapped and ((kind == 'weapon' and (isComponent or isAmmo) and not isWeapon)
+            or (kind == 'component' and (isWeapon or isAmmo)))
+        if not skip then entries[#entries + 1] = entry end
+    end
+    if #entries == 0 then return nil, 'no_definitions' end
+    if #entries > 2000 then return nil, 'too_many_definitions' end
+    table.sort(entries, function(a, b) return a.name < b.name end)
+    return entries
+end
 
-    return result
+local function readDefinitions(kind, snippet)
+    if not sections[kind] and kind ~= 'animation' then return nil, 'invalid_kind' end
+    local parsed, reason = parseDefinitionText(snippet, ports.json, compile)
+    if not parsed then return nil, reason end
+    if kind == 'animation' then
+        local dict, anim = trim(parsed.dict), trim(parsed.anim or parsed.clip)
+        if dict == '' or anim == '' then return nil, 'invalid_animation' end
+        return { dict = dict, anim = anim, flags = math.floor(tonumber(parsed.flags or parsed.flag) or 49),
+            props = normalizeProps(parsed.props) }
+    end
+    return collectDefinitions(parsed, kind)
+end
+
+local function normalizedEntry(kind, data)
+    if kind == 'item' then return normalizeItem(data) end
+    if kind == 'weapon' then return data end
+    local defaults = kind == 'ammo' and PR.Inventory.AmmoDefaults or PR.Inventory.ComponentDefaults
+    return normalizeInventoryEntry(data, nil, defaults)
 end
 
 function Service.parseDefinition(source, kind, snippet)
     if not canManage(source) then return false, 'no_permission' end
-
-    local parsed, err = parseSnippet(snippet)
-    if not parsed then return false, err end
-
-    if kind == 'animation' then
-        local animation = {
-            dict = trim(parsed.dict),
-            anim = trim(parsed.anim or parsed.clip),
-            flags = math.floor(tonumber(parsed.flags or parsed.flag) or 49),
-            props = normalizeProps(parsed.props),
-        }
-
-        if animation.dict == '' or animation.anim == '' then
-            return false, 'invalid_animation'
-        end
-
-        return true, animation
+    local entries, reason = readDefinitions(kind, snippet)
+    if not entries then return false, reason end
+    if kind == 'animation' then return true, entries end
+    for index, data in ipairs(entries) do
+        local entry, err = normalizedEntry(kind, data)
+        if not entry then return false, err end
+        entries[index] = entry
     end
+    if #entries == 1 then return true, entries[1] end
+    return true, { entries = entries }
+end
 
-    local entries = {}
-    local hasNamedEntries = false
-
-    for key, value in pairs(parsed) do
-        if type(value) == 'table' then
-            hasNamedEntries = true
-            value.name = value.name or key
-            entries[#entries + 1] = value
+local function prepareBatch(entries, kind, existing)
+    local prepared = {}
+    for _, data in ipairs(entries) do
+        local key = kind == 'item' and normalizeItemName(data.name) or normalizeOxName(data.name):lower()
+        local old = existing[key]
+        if old then
+            if data.access == nil then data.access = old.access end
+            if data.active == nil then data.active = old.active end
+            if kind == 'item' and data.interaction == nil then data.interaction = old.interaction end
         end
+        local entry, err = normalizedEntry(kind, data)
+        if not entry then return nil, data.name .. ': ' .. err end
+        local folded = entry.name:lower()
+        if prepared[folded] then return nil, 'duplicate_definition:' .. entry.name end
+        if kind ~= 'item' then entry.name = folded end
+        prepared[folded] = entry
     end
+    return prepared
+end
 
-    if not hasNamedEntries then
-        entries[1] = parsed
+function Service.importItems(source, entries)
+    if not canManage(source) then return false, 'no_permission' end
+    local prepared, err = prepareBatch(entries, 'item', Service.items)
+    if not prepared then return false, err end
+    local draft = library.jsonDraft(Service.items, {})
+    for name, item in pairs(prepared) do draft[name] = item end
+    if not Service.saveItems(draft) then return false, 'save_failed' end
+    Service.items = draft
+    bumpRevision()
+    for name, item in pairs(prepared) do
+        syncItem(name, item)
+        if services.ConsumableService then services.ConsumableService.refreshItem(name) end
     end
+    return true, #entries
+end
 
-    local normalized = {}
+function Service.importWeaponInventory(source, kind, entries)
+    if not canManage(source) then return false, 'no_permission' end
+    local group = sections[kind]
+    local existing = Service.weaponInventory[group]
+    local prepared, err = prepareBatch(entries, kind, existing)
+    if not prepared then return false, err end
+    local draft = library.jsonDraft(Service.weaponInventory, { [group] = true })
+    for name, entry in pairs(prepared) do draft[group][name] = entry end
+    if not saveInventoryFile(draft) then return false, 'save_failed' end
+    Service.weaponInventory = draft
+    bumpRevision()
+    for name, entry in pairs(prepared) do syncInventoryEntry(group, name, entry) end
+    if services.WeaponOxSync then services.WeaponOxSync.syncAll() end
+    return true, #entries
+end
 
-    if kind == 'weapon' then
-        if #entries == 1 then return true, entries[1] end
-        return true, { entries = entries }
-    elseif kind == 'item' then
-        for index = 1, #entries do
-            local item
-            item, err = normalizeItem(entries[index])
-            if not item then return false, err end
-            normalized[index] = item
-        end
-
-        if #normalized == 1 then return true, normalized[1] end
-        return true, { entries = normalized }
-    elseif kind == 'ammo' then
-        for index = 1, #entries do
-            local entry
-            entry, err = normalizeInventoryEntry(entries[index], nil, PR.Inventory.AmmoDefaults)
-            if not entry then return false, err end
-            normalized[index] = entry
-        end
-
-        if #normalized == 1 then return true, normalized[1] end
-        return true, { entries = normalized }
-    elseif kind == 'component' then
-        for index = 1, #entries do
-            local entry
-            entry, err = normalizeInventoryEntry(entries[index], nil, PR.Inventory.ComponentDefaults)
-            if not entry then return false, err end
-            normalized[index] = entry
-        end
-
-        if #normalized == 1 then return true, normalized[1] end
-        return true, { entries = normalized }
-    end
-
-    return false, 'invalid_kind'
+function Service.importDefinition(source, kind, snippet)
+    if not canManage(source) then return false, 'no_permission' end
+    if not sections[kind] then return false, 'invalid_kind' end
+    local entries, err = readDefinitions(kind, snippet)
+    if not entries then return false, err end
+    if kind == 'item' then return Service.importItems(source, entries) end
+    if kind == 'weapon' then return services.WeaponService.importBatch(source, entries) end
+    return Service.importWeaponInventory(source, kind, entries)
 end
 
 listen('onResourceStart', function(resourceNameStarted)
@@ -1041,9 +1108,9 @@ function Service.Initialize()
 
 Service.reload()
 
-library.wrapJsonMutations(PR.Inventory.Storage.items, Service, { 'upsertItem', 'deleteItem', 'setItemActive', 'addCompatibilityItems' })
+library.wrapJsonMutations(PR.Inventory.Storage.items, Service, { 'upsertItem', 'deleteItem', 'setItemActive', 'addCompatibilityItems', 'importItems' })
 library.wrapJsonMutations(PR.Inventory.Storage.weaponInventory, Service, {
-    'upsertAmmo', 'deleteAmmo', 'setAmmoActive', 'upsertComponent', 'deleteComponent', 'setComponentActive',
+    'upsertAmmo', 'deleteAmmo', 'setAmmoActive', 'upsertComponent', 'deleteComponent', 'setComponentActive', 'importWeaponInventory',
 })
 
 

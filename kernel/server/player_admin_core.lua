@@ -5,6 +5,7 @@ local createManagement=require 'kernel.server.player_management'
 local createInfo=require 'kernel.server.player_info'
 local createCallbacks=require 'kernel.server.player_management_callbacks'
 local createPlugins=require 'kernel.server.plugins'
+local createBossManagement=require 'kernel.server.boss_player_management'
 return function(base,ports)
     local pc,catalog,groups=assert(base.PlayerCore),assert(base.JobCatalog),assert(base.Groups)
     local deps,security=assert(catalog.Dependencies),assert(base.Callbacks)
@@ -32,6 +33,11 @@ return function(base,ports)
     for _,list in ipairs({createInfo(bindings),createCallbacks(bindings),api.Plugins.Callbacks})do
         for _,entry in ipairs(list)do api.Callbacks[#api.Callbacks+1]=entry end
     end
+    api.Callbacks[#api.Callbacks+1]={
+        name='forge-core:server:players:bossManagement',
+        handler=createBossManagement(bindings),
+        options={access='player'},
+    }
     api.Events=api.Plugins.Events
     deps.PlayerManagementService,base.PlayerAdminCore=management,api
     return api

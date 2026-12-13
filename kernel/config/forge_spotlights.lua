@@ -13,6 +13,7 @@ PR.Spotlights.Defaults = {
 
 PR.Spotlights.Callbacks = {
     getAll = 'forge-core:server:spotlights:getAll',
+    getAdmin = 'forge-core:server:spotlights:getAdmin',
     createGroup = 'forge-core:server:spotlights:createGroup',
     renameGroup = 'forge-core:server:spotlights:renameGroup',
     deleteGroup = 'forge-core:server:spotlights:deleteGroup',

@@ -724,6 +724,10 @@ local function publish()
     })
 end
 
+function Service.canManage(source)
+    return canManage(source)
+end
+
 function Service.getAll()
     return {
         settings = clone(Service.state.settings),

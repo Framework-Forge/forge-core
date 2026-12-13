@@ -88,6 +88,56 @@ function Service.upsert(source, weaponData)
     return true, result
 end
 
+local ammoDefaults = {
+    ['ammo-9'] = { 'AMMO_PISTOL', 'Pistol' },
+    ['ammo-22'] = { 'AMMO_PISTOL', 'Pistol' },
+    ['ammo-38'] = { 'AMMO_PISTOL', 'Pistol' },
+    ['ammo-44'] = { 'AMMO_PISTOL', 'Pistol' },
+    ['ammo-45'] = { 'AMMO_PISTOL', 'Pistol' },
+    ['ammo-50'] = { 'AMMO_PISTOL', 'Pistol' },
+    ['ammo-rifle'] = { 'AMMO_RIFLE', 'Assault Rifle' },
+    ['ammo-rifle2'] = { 'AMMO_RIFLE', 'Assault Rifle' },
+    ['ammo-shotgun'] = { 'AMMO_SHOTGUN', 'Shotgun' },
+    ['ammo-sniper'] = { 'AMMO_SNIPER', 'Sniper Rifle' },
+    ['ammo-heavysniper'] = { 'AMMO_SNIPER', 'Sniper Rifle' },
+    ['ammo-mg'] = { 'AMMO_MG', 'Light Machine Gun' },
+    ['ammo-rpg'] = { 'AMMO_RPG', 'Heavy Weapons' },
+    ['ammo-grenade'] = { 'AMMO_GRENADELAUNCHER', 'Heavy Weapons' },
+    ['weapon_snowball'] = { 'AMMO_SNOWBALL', 'Heavy Weapons' },
+}
+
+function Service.importBatch(source, entries)
+    if not canManage(source) then return false, 'no_permission' end
+    local registry = services.WeaponRegistry
+    local draft = library.jsonDraft(registry, {weapons=true})
+    local seen = {}
+    for _, data in ipairs(entries) do
+        local normalized, err = registry.normalizeWeapon(data)
+        if not normalized then return false, data.name .. ': ' .. err end
+        if seen[normalized.name] then return false, 'duplicate_definition:' .. normalized.name end
+        seen[normalized.name] = true
+
+        local old = registry.weapons[normalized.name] or {}
+        local ammo = ammoDefaults[tostring(data.ammoname or ''):lower()]
+        if data.weapontype == nil then
+            data.weapontype = data.throwable == true and 'Throwable' or old.weapontype or (ammo and ammo[2]) or 'Miscellaneous'
+        end
+        if data.ammotype == nil then
+            local namedAmmo = type(data.ammoname) == 'string' and data.ammoname ~= ''
+            local existingAmmo = old.ammotype ~= 'none' and old.ammotype or nil
+            data.ammotype = (ammo and ammo[1]) or existingAmmo or (namedAmmo
+                and ('AMMO_' .. data.ammoname:upper():gsub('^AMMO[-_]', ''):gsub('[^%w]+', '_')) or 'none')
+        end
+        if data.active == nil then data.active = old.active end
+        data.access = data.access or old.access
+        data.damagereason = data.damagereason or old.damagereason
+        local ok, failure = registry.upsert(data, draft)
+        if not ok then return false, data.name .. ': ' .. failure end
+    end
+    if not Service.saveAndSync(draft) then return false, 'save_failed' end
+    return true, #entries
+end
+
 function Service.delete(source, name)
     if not canManage(source) then return false, 'no_permission' end
 
@@ -154,7 +204,7 @@ end)
         if initialized or initializing then return false end
         initializing=true
         local ok,err=pcall(function()
-            library.wrapJsonMutations(PR.Weapons.Storage.file, Service, { 'upsert', 'delete', 'setActive' })
+            library.wrapJsonMutations(PR.Weapons.Storage.file, Service, { 'upsert', 'importBatch', 'delete', 'setActive' })
         end)
         initializing=false
         if not ok then error(err,0)end

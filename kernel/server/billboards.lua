@@ -95,6 +95,7 @@ local function normalizeBillboard(billboard)
         width = math.max(1, math.floor(numberValue(billboard.width or billboard.Width or billboard.Data and billboard.Data.Width, PR.Billboards.Defaults.width))),
         height = math.max(1, math.floor(numberValue(billboard.height or billboard.Height or billboard.Data and billboard.Data.Height, PR.Billboards.Defaults.height))),
         offset = math.max(-2.0, math.min(2.0, numberValue(billboard.offset, 0.03))),
+        image = PR.Billboards.NormalizeImage(billboard.image),
         vertices = {
             vectorValue(vertices[1]),
             vectorValue(vertices[2]),
@@ -188,6 +189,10 @@ local function publish()
         billboards = Service.state.billboards or {},
         revision = Service.state.revision or GetGameTimer(),
     })
+end
+
+function Service.canManage(source)
+    return canManage(source)
 end
 
 function Service.getAll()
@@ -307,6 +312,7 @@ function Service.updateBillboard(source, billboardId, changes)
     local billboard = findById(draft.billboards, billboardId)
     if not billboard then return false, 'billboard_not_found' end
 
+    local resetImage = type(changes) == 'table' and type(changes.image) == 'table' and changes.image.mode == 'original'
     changes = normalizeBillboard(changes)
     if changes.groupId > 0 and findById(draft.groups, changes.groupId) then
         billboard.groupId = changes.groupId
@@ -318,6 +324,7 @@ function Service.updateBillboard(source, billboardId, changes)
     billboard.width = changes.width
     billboard.height = changes.height
     billboard.offset = changes.offset
+    if changes.image or resetImage then billboard.image = changes.image end
     billboard.vertices = changes.vertices
 
     local ok, payload = Service.save(draft)

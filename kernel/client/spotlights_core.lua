@@ -1,6 +1,7 @@
 -- One Spotlights state, using world35 and the settings34 Menu/Shared controller.
 local createRuntime=require 'kernel.client.spotlights'
 local createMenu=require 'kernel.client.menu.spotlights'
+local createBossContext=require 'kernel.client.menu.boss_context'
 return function(state,ports)
     local work,settings,world=assert(state.WorkMenus),assert(state.ServerSettingsMenus),assert(state.WorldClientCore)
     local client,config=assert(ports.client),assert(ports.config)
@@ -18,6 +19,14 @@ return function(state,ports)
     local api={State=state,Client=client,Config=config,World=world,WorldState=world.WorldState,Spotlights=runtime.Spotlights,
         Menu=work.Menu,Shared=work.Shared,Runtime=runtime,SpotlightsMenu=menu,
         Threads=runtime.Threads,Subscriptions=runtime.Subscriptions}
+    api.Exports={ForgeBossSpotlightsContext=createBossContext(ports,{
+        root='forge_core_spotlights',label='Holofotes',open='openSpotlightsMenu',
+        read=config.Spotlights.Callbacks.getAdmin,statusFirst=true,
+        attach=function(hosted)
+            hosted.spotlights=runtime.Spotlights
+            createMenu(hosted)
+        end,
+    })}
     client.Spotlights,state.SpotlightsClientCore=runtime.Spotlights,api
     return api
 end

@@ -8,6 +8,7 @@ local inputDialog = Shared.inputDialog
 local awaitServer = Shared.awaitServer
 local notifyFailure = Shared.notifyFailure
 local alertDialog = Shared.alertDialog
+local hostedEditor = ports.world and { world = ports.world, isActive = ports.worldActive, inputDialog = inputDialog }
 
 local function boolOptions()
     return {
@@ -86,7 +87,7 @@ local function formatCoords(coords)
 end
 
 local function fetchPayload()
-    local ok, payload = awaitServer(PR.Spotlights.Callbacks.getAll)
+    local ok, payload = awaitServer(PR.Spotlights.Callbacks.getAdmin)
     if not ok then
         notifyFailure('notify.spotlights.load_failed', payload)
         return nil
@@ -174,7 +175,7 @@ local function createLight(group)
         end
 
         applySpotlightsPayload(response)
-    end)
+    end, hostedEditor)
 
     if not created and error ~= 'cancelled' then
         notifyFailure('notify.spotlights.light_create_failed', error)
@@ -218,12 +219,18 @@ local function editLightData(light)
 end
 
 local function fineTuneLight(light)
-    local edited, error = Spotlights.editLight(light, function(changes)
+    local function saveChanges(changes)
         local payload = lightPayload(light, changes)
         local ok, response = awaitServer(PR.Spotlights.Callbacks.updateLight, payload.id, payload)
         if not ok then notifyFailure('notify.spotlights.light_update_failed', response) end
         applySpotlightsPayload(response)
-    end)
+    end
+    local edited, error
+    if ports.world then
+        edited, error = ports.world(Spotlights.editLight, light, saveChanges, ports.worldActive)
+    else
+        edited, error = Spotlights.editLight(light, saveChanges)
+    end
 
     if not edited and error ~= 'cancelled' then
         notifyFailure('notify.spotlights.light_update_failed', error)

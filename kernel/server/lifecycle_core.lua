@@ -31,7 +31,10 @@ return function(base, playerCore, ports)
         library = ports.library, logger = ports.logger, storage = playerCore.Storage, queue = queue,
         globalState = ports.globalState, functions = functions, lookup = playerCore.Lookup,
         players = playerCore.Players, newPromise = ports.newPromise, time = ports.time,
-        clock = ports.clock, querySchema = ports.querySchema, native = native, resource = ports.resource})
+        clock = ports.clock, querySchema = ports.querySchema, native = native, resource = ports.resource,
+        connectionSettings = function()
+            return base.ServerSettingsCore and base.ServerSettingsCore.Password.Service
+        end})
     local lifecycle = {Functions = functions, Queue = queue, Events = events, QueueConfig = queueConfig}
     playerCore.Lifecycle = lifecycle
     -- Hardcap/DDL/handlers remain unexecuted. Future bootstrap owns install, ordering and disposal.

@@ -82,6 +82,7 @@ function Menu.openVinewoodEditor(settings)
             type = 'color',
             label = t('inputs.vinewood_color'),
             default = settings.color or PR.Vinewood.Defaults.color,
+            format = 'hex',
             required = true,
         },
     })
@@ -113,13 +114,20 @@ function Menu.openVinewoodEditor(settings)
     end)
 end
 
-if library and library.command then
+if not ports.hosted and library and library.command then
     describeCommand('pr', PR.Vinewood.Command or 'vinewood', {
         help = t('commands.vinewood_help'),
+        ace = PR.AdminAce or 'forge-core.admin',
+        restricted = true,
+        access = 'admin',
+        canAccess = function()
+            local ok, settings = awaitServer(PR.Vinewood.Callbacks.getSettings)
+            return ok == true and type(settings) == 'table'
+        end,
     }, function()
         Menu.openVinewoodMenu()
     end)
-else
+elseif not ports.hosted then
     describeCommand('native', PR.Vinewood.Command or 'vinewood', function()
         Menu.openVinewoodMenu()
     end, false)

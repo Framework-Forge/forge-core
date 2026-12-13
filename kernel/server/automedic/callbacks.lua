@@ -2,9 +2,11 @@
 return function(ports)
     local PR,service={AutoMedic=assert(ports.config)},assert(ports.service)
     local callbacks={}
+    local names=PR.AutoMedic.Callbacks
+    local admin={[names.getSettings]=true,[names.saveSettings]=true,[names.saveBed]=true,[names.deleteBed]=true}
     local function describeCallback(name,handler,options)
         local copy={};for k,v in pairs(options or {})do copy[k]=v end
-        copy.access=(name==PR.AutoMedic.Callbacks.getSettings or name==PR.AutoMedic.Callbacks.saveSettings)and'admin'or'player'
+        copy.access=admin[name] and 'admin' or 'player'
         callbacks[#callbacks+1]={name=name,handler=handler,options=copy}
     end
 describeCallback(PR.AutoMedic.Callbacks.getSettings, function(source)

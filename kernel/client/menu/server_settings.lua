@@ -149,6 +149,11 @@ function Menu.openServerSettingsMenu()
                 end,
             },
             {
+                title = 'Regras de conexão',
+                icon = 'shield-lock',
+                onSelect = function() Menu.openAdmissionSettingsEditor() end,
+            },
+            {
                 title = t('menu.database_backup.title'),
                 description = t('menu.database_backup.description'),
                 icon = 'database-lock',
@@ -467,7 +472,7 @@ function Menu.openDatabaseBackupMenu()
     local ok, payload = awaitServer(PR.DatabaseBackup.Callbacks.getHistory)
     if not ok then
         notifyFailure('notify.database_backup.load_failed', payload)
-        Menu.openServerSettingsMenu()
+        if not ports.backupStandalone then Menu.openServerSettingsMenu() end
         return
     end
 
@@ -611,6 +616,47 @@ function Menu.openPasswordSettingsEditor(settings)
     SetTimeout(1000, function()
         passwordActionLocked = false
     end)
+end
+
+function Menu.openAdmissionSettingsEditor()
+    local ok, settings = awaitServer(PR.Password.Callbacks.getSettings)
+    if not ok or type(settings) ~= 'table' then
+        notifyFailure('notify.password.load_failed', settings)
+        return Menu.openServerSettingsMenu()
+    end
+    local admission = settings.admission or {}
+    local result = inputDialog('Regras de conexão', {
+        { type = 'select', label = 'Acesso à cidade', required = true, default = admission.access or 'public',
+            options = {
+                { value = 'public', label = 'Aberto' },
+                { value = 'maintenance', label = 'Manutenção / ainda não lançado' },
+                { value = 'development', label = 'Homologação / acesso autorizado' },
+            } },
+        { type = 'select', label = 'Steam', required = true, default = admission.steam or 'optional',
+            description = 'Para exigir Steam ou Discord, selecione Opcional e desmarque Exigir Discord.',
+            options = {
+                { value = 'optional', label = 'Opcional' },
+                { value = 'required', label = 'Exigir Steam' },
+                { value = 'forbidden', label = 'Recusar sessão com Steam' },
+            } },
+        { type = 'checkbox', label = 'Exigir Discord', checked = admission.discord == true },
+        { type = 'checkbox', label = 'Exigir Steam ou Discord', checked = admission.steamOrDiscord == true,
+            description = 'Use com Steam opcional e sem a exigência separada de Discord.' },
+        { type = 'checkbox', label = 'Exigir conta Cfx.re', checked = admission.cfx == true },
+        { type = 'checkbox', label = settings.queueAvailable and 'Usar fila de entrada nas novas conexões'
+                or 'Fila indisponível na configuração do servidor',
+            checked = settings.queueAvailable and admission.queue ~= false, disabled = settings.queueAvailable ~= true },
+    })
+    if not result then return Menu.openServerSettingsMenu() end
+    local queue = admission.queue ~= false
+    if settings.queueAvailable then queue = result[6] == true end
+    local saved, reason = awaitServer(PR.Password.Callbacks.saveSettings, {
+        scope = 'admission',
+        admission = { access = result[1], steam = result[2], discord = result[3] == true,
+            steamOrDiscord = result[4] == true, cfx = result[5] == true, queue = queue },
+    })
+    if not saved then notifyFailure('notify.password.save_failed', reason) end
+    Menu.openServerSettingsMenu()
 end
 
     return {Menu=Menu,Shared=Shared}

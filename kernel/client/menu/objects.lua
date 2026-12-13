@@ -13,6 +13,10 @@ local showContext = Shared.showContext
 local inputDialog = Shared.inputDialog
 local awaitServer = Shared.awaitServer
 local notifyFailure = Shared.notifyFailure
+local function runEditor(start, ...)
+    if not ports.worldWhile then return start(...) end
+    return ports.worldWhile(function() return Objects.editorActive end, start, ...)
+end
 local alertDialog = Shared.alertDialog
 
 local function notify(description, notifyType)
@@ -27,7 +31,7 @@ local function notify(description, notifyType)
 end
 
 local function fetchPayload()
-    local ok, payload = awaitServer(PR.Objects.Callbacks.getAll)
+    local ok, payload = awaitServer(PR.Objects.Callbacks.getAdmin)
     if not ok then
         notifyFailure('notify.objects.load_failed', payload)
         return nil
@@ -161,7 +165,7 @@ local function createObject(scene)
         return
     end
 
-    local created, error = Objects.createPreview(model, scene.id, function()
+    local created, error = runEditor(Objects.createPreview, model, scene.id, function()
         SetTimeout(600, function()
             Menu.openObjectsScene(scene.id, scene.name)
         end)
@@ -175,7 +179,7 @@ end
 
 local function duplicateObject(object)
     local scene = { id = object.sceneId, name = t('menu.objects.scene_title', { id = tostring(object.sceneId) }) }
-    local created, error = Objects.createPreview(object.model, object.sceneId, function()
+    local created, error = runEditor(Objects.createPreview, object.model, object.sceneId, function()
         SetTimeout(600, function()
             Menu.openObjectsScene(object.sceneId, scene.name)
         end)
@@ -372,7 +376,7 @@ function Menu.openObjectActions(objectId)
                 icon = 'arrows-move',
                 onSelect = function()
                     Objects.setOutline(objectId, false)
-                    Objects.edit(objectId)
+                    runEditor(Objects.edit, objectId)
                 end,
             },
             {
@@ -405,13 +409,20 @@ function Menu.openObjectActions(objectId)
     })
 end
 
-if library and library.command then
+if not ports.worldWhile and library and library.command then
     describeCommand('pr', PR.Objects.Command or 'objectspawner', {
         help = t('commands.objects_help'),
+        access = 'admin',
+        restricted = true,
+        ace = PR.AdminAce or 'forge-core.admin',
+        canAccess = function()
+            local ok, payload = awaitServer(PR.Objects.Callbacks.getAdmin)
+            return ok == true and type(payload) == 'table'
+        end,
     }, function()
         Menu.openObjectsMenu()
     end)
-else
+elseif not ports.worldWhile then
     describeCommand('native', PR.Objects.Command or 'objectspawner', function()
         Menu.openObjectsMenu()
     end, false)

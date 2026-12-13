@@ -2,6 +2,7 @@
 return function(ports)
     local PR,library,native=assert(ports.config),assert(ports.library),assert(ports.native)
     local world,translate=assert(ports.world),assert(ports.translate)
+    local encode=assert(ports.json).encode
     local api={Threads={},Subscriptions={},Events={}}
     local function describeThread(fn)api.Threads[#api.Threads+1]=fn end
     local function subscribe(key,fn)api.Subscriptions[#api.Subscriptions+1]={key=key,handler=fn}end
@@ -11,8 +12,11 @@ return function(ports)
     local CreateRuntimeTxd=assert(native.CreateRuntimeTxd)
     local CreateDui=assert(native.CreateDui)
     local GetDuiHandle=assert(native.GetDuiHandle)
+    local SendDuiMessage=assert(native.SendDuiMessage)
+    local GetGameTimer=assert(native.GetGameTimer)
     local CreateRuntimeTextureFromDuiHandle=assert(native.CreateRuntimeTextureFromDuiHandle)
     local DrawSpritePoly=assert(native.DrawSpritePoly)
+    local CreateThread=assert(native.CreateThread)
     local Wait=assert(native.Wait)
     local DisableControlAction=assert(native.DisableControlAction)
     local DisablePlayerFiring=assert(native.DisablePlayerFiring)
@@ -33,6 +37,12 @@ local Billboards = {
     duis = {},
     captureActive = false,
 }
+local previewKey = 'preview'
+local imageModes = { 'original', 'contain', 'cover', 'fill' }
+local lime = { 185, 255, 35 }
+local cornerEdges = { { 1, 2 }, { 1, 3 }, { 2, 4 }, { 3, 4 } }
+local captureControls = { 24, 25, 38, 177, 202 }
+local tuneControls = { 20, 24, 25, 38, 44, 51, 52, 73, 172, 173, 174, 175, 177, 201, 202 }
 
 api.Billboards = Billboards
 
@@ -100,16 +110,51 @@ local function destroyDui(id)
     Billboards.duis[id] = nil
 end
 
-local function ensureDui(billboard)
-    local id = tonumber(billboard.id)
-    if not id then return false end
+local function imageAspect(billboard)
+    local corners = billboard.vertices or {}
+    local tl, tr, bl, br = vec3(corners[1]), vec3(corners[2]), vec3(corners[3]), vec3(corners[4])
+    local width = #(tr - tl) + #(br - bl)
+    local height = #(tl - bl) + #(tr - br)
+    if width < 0.001 or height < 0.001 then return 1.0 end
+    return width / height
+end
 
+local function encodeQuery(value)
+    return (value:gsub('[^%w_.~-]', function(char)
+        return ('%%%02X'):format(char:byte())
+    end))
+end
+
+local function updateDuiImage(billboard, texture)
+    if not texture.composed then return end
+    local image = billboard.image
+    local now = GetGameTimer()
+    if texture.mode ~= image.mode or texture.zoom ~= image.zoom or texture.panX ~= image.panX
+        or texture.vertices ~= billboard.vertices then
+        texture.mode, texture.zoom, texture.panX = image.mode, image.zoom, image.panX
+        texture.vertices = billboard.vertices
+        texture.message = encode({ mode = image.mode, zoom = image.zoom, panX = image.panX, aspect = imageAspect(billboard) })
+        texture.retryUntil = now + 1500
+        texture.nextMessage = math.min(texture.nextMessage, math.max(now, (texture.lastSend or -40) + 40))
+    end
+    -- A fresh CEF page can miss a message before its listener starts.
+    if texture.message and now >= texture.nextMessage and now <= texture.retryUntil then
+        SendDuiMessage(texture.dui, texture.message)
+        local delay = texture.sentMessage == texture.message and 250 or 40
+        texture.sentMessage, texture.nextMessage = texture.message, now + delay
+        texture.lastSend = now
+    end
+end
+
+local function ensureDui(billboard, id)
     local url = tostring(billboard.url or '')
     local width = math.max(1, math.floor(tonumber(billboard.width) or PR.Billboards.Defaults.width))
     local height = math.max(1, math.floor(tonumber(billboard.height) or PR.Billboards.Defaults.height))
     local current = Billboards.duis[id]
+    local composed = billboard.image ~= nil and billboard.image.mode ~= 'original' and url:match('^https?://') ~= nil
 
-    if current and current.url == url and current.width == width and current.height == height then
+    if current and current.url == url and current.width == width and current.height == height and current.composed == composed then
+        updateDuiImage(billboard, current)
         return true
     end
 
@@ -119,7 +164,16 @@ local function ensureDui(billboard)
 
     local txdName, textureName = textureNames(id)
     local txd = CreateRuntimeTxd(txdName)
-    local dui = CreateDui(url, width, height)
+    local page = url
+    if composed then
+        page = ('https://cfx-nui-%s/html/billboard.html?src=%s&layout=%s'):format(
+            GetCurrentResourceName(), encodeQuery(url), encodeQuery(encode({
+                mode = billboard.image.mode, zoom = billboard.image.zoom, panX = billboard.image.panX,
+                aspect = imageAspect(billboard),
+            })))
+    end
+    local dui = CreateDui(page, width, height)
+    if not dui or dui == 0 then return false end
     local handle = GetDuiHandle(dui)
     CreateRuntimeTextureFromDuiHandle(txd, textureName, handle)
 
@@ -128,18 +182,22 @@ local function ensureDui(billboard)
         url = url,
         width = width,
         height = height,
+        composed = composed,
+        nextMessage = 0,
     }
 
     return true
 end
 
-local function drawBillboard(billboard)
+local function drawBillboard(billboard, id)
+    id = id or tonumber(billboard.id)
+    if not id then return end
     if not boolValue(billboard.enabled, true) then return end
-    if not ensureDui(billboard) then return end
+    if not ensureDui(billboard, id) then return end
 
     local vertices = type(billboard.vertices) == 'table' and billboard.vertices or {}
     local topLeft, topRight, bottomLeft, bottomRight = offsetVertices(vertices, billboard.offset)
-    local txdName, textureName = textureNames(billboard.id)
+    local txdName, textureName = textureNames(id)
 
     DrawSpritePoly(
         bottomRight.x, bottomRight.y, bottomRight.z,
@@ -185,7 +243,7 @@ local function applyPayload(payload)
     end
 
     for id in pairs(Billboards.duis) do
-        if not seen[id] then destroyDui(id) end
+        if id ~= previewKey and not seen[id] then destroyDui(id) end
     end
 
     Billboards.entries = nextEntries
@@ -219,147 +277,191 @@ local function hideText()
     if library and library.HideTextUI then library.HideTextUI() end
 end
 
-local function raycastPoint(label, previous)
-    if not library or not library.raycast or not library.raycast.FromCamera then
-        return nil, 'raycast_unavailable'
-    end
-
-    local captured
-    local cancelled = false
-    setText(label)
-
-    while not captured and not cancelled do
-        Wait(0)
-        DisableControlAction(0, 24, true)
-        DisableControlAction(0, 25, true)
-        DisableControlAction(0, 38, true)
-        DisableControlAction(0, 177, true)
-        DisableControlAction(0, 202, true)
-        DisablePlayerFiring(PlayerId(), true)
-
-        local hit, _, coords = library.raycast.FromCamera(1000.0, 1, 4)
-        if hit and coords then
-            local point = vec3(coords)
-            DrawSphere(point.x, point.y, point.z, 0.06, 0, 220, 255, 0.75)
-
-            if previous then
-                for _, previousPoint in ipairs(previous) do
-                    previousPoint = vec3(previousPoint)
-                    DrawSphere(previousPoint.x, previousPoint.y, previousPoint.z, 0.05, 0, 255, 120, 0.65)
-                    DrawLine(previousPoint.x, previousPoint.y, previousPoint.z, point.x, point.y, point.z, 0, 220, 255, 190)
-                end
-            end
-
-            if IsControlJustPressed(0, 38) or IsDisabledControlJustPressed(0, 38) then
-                captured = point
-            end
-        end
-
-        if IsControlJustPressed(0, 177) or IsDisabledControlJustPressed(0, 177) or IsControlJustPressed(0, 202) or IsDisabledControlJustPressed(0, 202) then
-            cancelled = true
-        end
-    end
-
-    hideText()
-
-    if cancelled then return nil, 'cancelled' end
-    return captured
+local function drawGuideLine(a, b)
+    DrawLine(a.x, a.y, a.z, b.x, b.y, b.z, lime[1], lime[2], lime[3], 255)
 end
 
-function Billboards.captureVertices()
-    if Billboards.captureActive then return false, 'capture_active' end
-    Billboards.captureActive = true
+local function drawCaptureGuide(corners, pending, playerCoords)
+    local function markerAt(index)
+        local corner = corners[index]
+        return corner and corner.marker or (index == #corners + 1 and pending or nil)
+    end
+    for _, edge in ipairs(cornerEdges) do
+        local a, b = markerAt(edge[1]), markerAt(edge[2])
+        if a and b then drawGuideLine(a, b) end
+    end
+    for _, corner in ipairs(corners) do
+        local pos = corner.marker
+        local size = math.min(0.23, 0.06 + #(pos - playerCoords) * 0.004)
+        DrawSphere(pos.x, pos.y, pos.z, size, lime[1], lime[2], lime[3], 1.0)
+    end
+    if pending then
+        local size = math.min(0.3, 0.085 + #(pending - playerCoords) * 0.005)
+        DrawSphere(pending.x, pending.y, pending.z, size, 235, 255, 130, 1.0)
+    end
+end
 
-    local captured = {}
+function Billboards.captureVertices(isActive)
+    if Billboards.captureActive then return false, 'capture_active' end
+    local cast = library.raycast and library.raycast.FromCamera
+    if not cast then return false, 'raycast_unavailable' end
+    Billboards.captureActive = true
+    local captured, latest, smoothed = {}, nil, nil
+    local active, probeFailed = true, false
     local labels = {
         t('menu.billboards.capture_top_left'),
         t('menu.billboards.capture_top_right'),
         t('menu.billboards.capture_bottom_left'),
         t('menu.billboards.capture_bottom_right'),
     }
-
-    for index, label in ipairs(labels) do
-        local point, error = raycastPoint(label, captured)
-        if not point then
-            Billboards.captureActive = false
-            return false, error
+    local function capturing()
+        return active and Billboards.captureActive and (not isActive or isActive())
+    end
+    -- PR's shape test can yield while the game resolves the ray. Draw on a separate loop.
+    CreateThread(function()
+        while capturing() do
+            local ok, hit, _, coords = pcall(cast, 1000.0, 1, 4)
+            if not capturing() then return end
+            if not ok then probeFailed = true; return end
+            if hit and coords then
+                latest = { point = vec3(coords), at = GetGameTimer(), hit = true }
+            elseif latest then
+                latest.hit = false
+            end
+            Wait(0)
         end
+    end)
 
-        captured[index] = point
-        Wait(250)
+    local lastFrame = GetGameTimer()
+    setText(labels[1])
+    while capturing() and #captured < #labels and not probeFailed do
+        Wait(0)
+        if not capturing() then break end
+        for _, control in ipairs(captureControls) do DisableControlAction(0, control, true) end
+        DisablePlayerFiring(PlayerId(), true)
+        if IsDisabledControlJustPressed(0, 177) or IsControlJustPressed(0, 177)
+            or IsDisabledControlJustPressed(0, 202) or IsControlJustPressed(0, 202) then break end
+
+        local now = GetGameTimer()
+        local elapsed = math.min(50, math.max(0, now - lastFrame))
+        lastFrame = now
+        local playerCoords = GetEntityCoords(PlayerPedId())
+        local pending
+        if latest and now - latest.at <= 150 then
+            local delta = smoothed and latest.point - smoothed
+            if not delta or #delta > 0.75 then
+                smoothed = latest.point
+            elseif #delta > 0.012 then
+                smoothed = smoothed + delta * (1.0 - math.exp(-elapsed / 48))
+            end
+            local towardsPlayer = playerCoords - smoothed
+            pending = #towardsPlayer > 0.001 and smoothed + towardsPlayer / #towardsPlayer * 0.07 or smoothed
+            if latest.hit and (IsDisabledControlJustPressed(0, 38) or IsControlJustPressed(0, 38)) then
+                captured[#captured + 1] = { coords = smoothed, marker = pending }
+                if labels[#captured + 1] then setText(labels[#captured + 1]) end
+                pending = nil
+            end
+        else
+            smoothed = nil
+        end
+        drawCaptureGuide(captured, pending, playerCoords)
     end
 
+    active = false
     Billboards.captureActive = false
+    hideText()
+    if probeFailed then return false, 'raycast_unavailable' end
+    if #captured ~= #labels or (isActive and not isActive()) then return false, 'cancelled' end
 
     return true, {
-        serialVector(captured[1]),
-        serialVector(captured[2]),
-        serialVector(captured[3]),
-        serialVector(captured[4]),
+        serialVector(captured[1].coords),
+        serialVector(captured[2].coords),
+        serialVector(captured[3].coords),
+        serialVector(captured[4].coords),
     }
 end
 
-local function tuneText(offset)
+local function tuneText(data)
     return t('menu.billboards.offset_controls', {
-        offset = ('%.3f'):format(tonumber(offset) or 0.0),
+        offset = ('%.3f'):format(data.offset),
+        mode = t('menu.billboards.mode_' .. data.image.mode),
+        zoom = ('%.0f%%'):format(data.image.zoom * 100),
+        pan = ('%+.0f%%'):format(data.image.panX * 100),
     })
 end
 
-function Billboards.fineTuneOffset(billboard)
-    if Billboards.captureActive then return false, 'capture_active' end
-    if type(billboard) ~= 'table' then return false, 'invalid_billboard' end
+local function pressed(control)
+    return IsControlPressed(0, control) or IsDisabledControlPressed(0, control)
+end
 
-    Billboards.captureActive = true
+local function justPressed(control)
+    return IsControlJustPressed(0, control) or IsDisabledControlJustPressed(0, control)
+end
 
-    local data = {
-        id = billboard.id,
-        enabled = true,
-        url = billboard.url,
-        width = billboard.width,
-        height = billboard.height,
-        vertices = billboard.vertices,
-        offset = tonumber(billboard.offset) or 0.03,
-    }
-
-    while Billboards.captureActive do
-        Wait(0)
-        DisableControlAction(0, 24, true)
-        DisableControlAction(0, 25, true)
-        DisableControlAction(0, 38, true)
-        DisableControlAction(0, 172, true)
-        DisableControlAction(0, 173, true)
-        DisableControlAction(0, 177, true)
-        DisableControlAction(0, 201, true)
-        DisableControlAction(0, 202, true)
-        DisablePlayerFiring(PlayerId(), true)
-
-        setText(tuneText(data.offset))
-        drawBillboard(data)
-
-        local vertices = type(data.vertices) == 'table' and data.vertices or {}
-        local topLeft, topRight, bottomLeft, bottomRight = offsetVertices(vertices, data.offset)
-        DrawLine(topLeft.x, topLeft.y, topLeft.z, topRight.x, topRight.y, topRight.z, 0, 255, 120, 220)
-        DrawLine(topRight.x, topRight.y, topRight.z, bottomRight.x, bottomRight.y, bottomRight.z, 0, 255, 120, 220)
-        DrawLine(bottomRight.x, bottomRight.y, bottomRight.z, bottomLeft.x, bottomLeft.y, bottomLeft.z, 0, 255, 120, 220)
-        DrawLine(bottomLeft.x, bottomLeft.y, bottomLeft.z, topLeft.x, topLeft.y, topLeft.z, 0, 255, 120, 220)
-
-        if IsControlPressed(0, 172) or IsDisabledControlPressed(0, 172) then
-            data.offset = math.min(2.0, data.offset + 0.0025)
-        elseif IsControlPressed(0, 173) or IsDisabledControlPressed(0, 173) then
-            data.offset = math.max(-2.0, data.offset - 0.0025)
-        elseif IsControlJustPressed(0, 201) or IsDisabledControlJustPressed(0, 201) then
-            Billboards.captureActive = false
-            hideText()
-            return true, data.offset
-        elseif IsControlJustPressed(0, 177) or IsDisabledControlJustPressed(0, 177) or IsControlJustPressed(0, 202) or IsDisabledControlJustPressed(0, 202) then
-            Billboards.captureActive = false
-            hideText()
-            return false, 'cancelled'
+local function adjustImage(data, elapsed)
+    local image = data.image
+    local modeStep = (justPressed(38) and 1 or 0) - (justPressed(44) and 1 or 0)
+    local pan = (pressed(175) and 1 or 0) - (pressed(174) and 1 or 0)
+    local zoom = (pressed(73) and 1 or 0) - (pressed(20) and 1 or 0)
+    if modeStep ~= 0 then
+        for index, mode in ipairs(imageModes) do
+            if mode == image.mode then
+                image.mode = imageModes[(index - 1 + modeStep) % #imageModes + 1]
+                break
+            end
         end
     end
+    if pan ~= 0 or zoom ~= 0 then
+        if image.mode == 'original' then image.mode = 'contain' end
+        image.panX = math.max(-0.5, math.min(0.5, image.panX + pan * elapsed * 0.5))
+        image.zoom = math.max(0.25, math.min(4.0, image.zoom + zoom * elapsed * 0.9))
+    end
+end
 
-    hideText()
+local function fineTune(data, isActive)
+    local lastFrame = GetGameTimer()
+    while Billboards.captureActive and (not isActive or isActive()) do
+        Wait(0)
+        if isActive and not isActive() then break end
+        for _, control in ipairs(tuneControls) do DisableControlAction(0, control, true) end
+        DisablePlayerFiring(PlayerId(), true)
+
+        if justPressed(177) or justPressed(202) then break end
+        if justPressed(201) then return true, { offset = data.offset, image = data.image } end
+
+        local now = GetGameTimer()
+        local elapsed = math.min(0.05, math.max(0, (now - lastFrame) / 1000))
+        lastFrame = now
+        local depth = (pressed(172) and 1 or 0) - (pressed(173) and 1 or 0)
+        data.offset = math.max(-2.0, math.min(2.0, data.offset + depth * elapsed * 0.15))
+        adjustImage(data, elapsed)
+
+        setText(tuneText(data))
+        drawBillboard(data, previewKey)
+        local corners = { offsetVertices(data.vertices or {}, data.offset) }
+        for _, edge in ipairs(cornerEdges) do drawGuideLine(corners[edge[1]], corners[edge[2]]) end
+    end
     return false, 'cancelled'
+end
+
+function Billboards.fineTuneOffset(billboard, isActive)
+    if Billboards.captureActive then return false, 'capture_active' end
+    if type(billboard) ~= 'table' then return false, 'invalid_billboard' end
+    Billboards.captureActive = true
+    Billboards.previewId = tonumber(billboard.id)
+    local data = {
+        id = billboard.id, enabled = true, url = billboard.url,
+        width = billboard.width, height = billboard.height, vertices = billboard.vertices,
+        offset = tonumber(billboard.offset) or 0.03,
+        image = PR.Billboards.NormalizeImage(billboard.image) or { mode = 'original', zoom = 1.0, panX = 0.0 },
+    }
+    local ran, ok, result = pcall(fineTune, data, isActive)
+    Billboards.captureActive = false
+    Billboards.previewId = nil
+    destroyDui(previewKey)
+    hideText()
+    if not ran then error(ok, 0) end
+    return ok, result
 end
 
 subscribe('billboards', function(value)
@@ -390,7 +492,9 @@ describeThread(function()
             for _,candidate in ipairs(candidates) do
                 if #(playerCoords - candidate.origin) <= renderDistance then
                     wait = 0
-                    drawBillboard(candidate.billboard)
+                    if tonumber(candidate.billboard.id) ~= Billboards.previewId then
+                        drawBillboard(candidate.billboard)
+                    end
                 end
             end
         end

@@ -57,6 +57,10 @@ return function(p)
    and compat.Progress().phase=='installed'and native.Progress().phase=='installed'and control.Progress().phase=='installed'
  end
  function api.CompatibilityReady()return api.IsInstalled()and compat.IsReady()==true end
+ function api.ReattachConsumer(name,attach)
+  if not api.IsInstalled()then return false,'publication_unavailable'end
+  return track(admission.Reattach,name,attach)
+ end
  function api.Close()
   phase='closing';local clean=true
   for i=#children,1,-1 do local ok,value=pcall(children[i].Close);if not ok or value~=true then clean=false end end

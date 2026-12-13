@@ -19,6 +19,7 @@ return function(base,ports)
         NotifyPos=cfg.NotifyPos,AdminAce=cfg.AdminAce}
     local services=setmetatable({JobService=assert(catalog.Service)},{__index=function(_,key)return deps[key]end})
     local bindings={config=config,library=assert(ports.library),native=assert(ports.native),services=services,translate=assert(ports.translate)}
+    bindings.queueAvailable=pc.Lifecycle and pc.Lifecycle.Queue ~= false and pc.Lifecycle.Queue ~= nil
     local password,backup=createPassword(bindings),createBackup(bindings)
     local api={Base=base,PlayerCore=pc,Security=transport.Security,Access=access,Services=services,
         Config=config,Password=password,Backup=backup,Events=password.Events,Callbacks={}}

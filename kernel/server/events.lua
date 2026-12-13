@@ -198,6 +198,12 @@ local function onPlayerConnecting(eventSource, name, _, deferrals)
         return
     end
 
+    local connection = ports.connectionSettings and ports.connectionSettings()
+    if connection then
+        local reason = connection.checkAdmission(src, getIdentifier)
+        if reason then finish(reason); return end
+    end
+
     local databaseTime = clock()
     local databasePromise = newPromise()
 
@@ -247,10 +253,15 @@ local function onPlayerConnecting(eventSource, name, _, deferrals)
         wait(0)
         if finished then return end
 
+        if connection then
+            local allowed, reason = connection.checkPassword(deferrals)
+            if not allowed then finish(reason); return end
+        end
+
         if queue then
             -- Queue owns its waiting/card logic; finalization still goes through the terminal guard.
             local queueDeferrals = {defer = deferrals.defer, presentCard = deferrals.presentCard, done = finish}
-            queue.awaitPlayerQueue(src --[[@as Source]], license, queueDeferrals)
+            queue.awaitPlayerQueue(src --[[@as Source]], license, queueDeferrals, not connection or connection.useQueue())
         else
             finish()
         end

@@ -23,6 +23,26 @@ return function(base,ports)
             GetStatus=assert(status.Get),SetStatus=assert(status.Set),SetMetadata=assert(players.SetMetadata)}})
     local api={Base=base,PlayerCore=pc,Groups=groups,Config=config,Service=boundary.Service,Boundary=boundary,
         Session=session,Security=transport.Security,Callbacks=createCallbacks({config=config,service=boundary.Service})}
+    api.Commands={{
+        name='god',provider='pr',
+        properties={
+            help='Recupera seu personagem e executa a cena de despertar.',
+            access='admin',restricted=true,ace=ports.adminAce or 'forge-core.admin',
+            canAccess=api.Service.canUseGod,suggestionAccess=api.Service.canUseGod,
+        },
+        handler=function(source)
+            local ok,reason=api.Service.adminRecover(source)
+            if ok or source <= 0 or not library.notify or not library.notify.NotifyPlayer then return end
+            local messages={
+                no_permission='Você não tem acesso ao comando /god.',
+                player_not_ready='Carregue um personagem para usar o comando /god.',
+                treatment_processing='Aguarde o atendimento médico em andamento.',
+            }
+            library.notify.NotifyPlayer(source, {
+                title='Autoatendimento médico',description=messages[reason],type='error',
+            })
+        end,
+    }}
     deps.AutoMedicService,base.AutoMedicCore,base.ForgeSession=api.Service,api,session
     return api
 end

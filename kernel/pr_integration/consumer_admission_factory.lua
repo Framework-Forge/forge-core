@@ -7,7 +7,7 @@ return function(barrier,ports)
         assert(type(name)=='string'and name~=''and name~='forge-core'and name~='qbx_core'and not configured[name]);configured[name]=true
     end
     assert(next(configured),'explicit consumer set required')
-    local closed,observed,pending=false,false,0;local instances={};local api={OperationalReady=false}
+    local closed,observed,pending=false,false,0;local instances,reattaching={},{};local api={OperationalReady=false}
     local function valid()local ok,v=pcall(current);return not closed and ok and v==true end
     local function snapshot(name)
         local ok,d=pcall(describe,name)
@@ -35,6 +35,13 @@ return function(barrier,ports)
         if not valid()or not observed or epoch~=generation or instances[caller]~=instance then return false,'consumer_epoch_mismatch'end
         local d=snapshot(caller);if not d or d.instance~=instance then return false,'consumer_description_changed'end
         if claim=='attaching'and d.phase=='prepared'and d.proxyReady==true or claim=='committed'and d.phase=='attached'and d.proxyReady==true then
+            local restart=reattaching[caller]
+            if restart then
+                local expected=claim=='attaching'and'prepared'or'attaching'
+                if restart~=expected or not barrier.IsIngressOpen()then return false,'consumer_restart_out_of_order'end
+                reattaching[caller]=claim
+                return true
+            end
             return state(generation,caller,claim)
         end
         return false,'consumer_claim_not_observed'
@@ -43,8 +50,32 @@ return function(barrier,ports)
         if not valid()or not observed or not configured[caller]or not instances[caller]or not allowed(caller,mode)then return false end
         local d=snapshot(caller);if not d then return false end
         if mode=='describe'then return d.phase=='prepared'or d.phase=='attaching'or d.phase=='attached'end
+        if reattaching[caller]=='prepared'then return false end
         return mode=='call'and d.proxyReady==true and(d.phase=='prepared'or d.phase=='attaching'or d.phase=='attached')or false
     end)end
+    function api.Reattach(name,attach)
+        return tracked(function()
+            if not valid()or not observed or not instances[name]or reattaching[name]or not barrier.IsIngressOpen()
+                or not allowed(name,'call')then return false,'consumer_restart_unavailable'end
+            local before=snapshot(name)
+            if not before or before.generation~=generation or before.providersReady~=true then
+                return false,'consumer_not_ready'
+            end
+            if before.phase=='attached'and before.proxyReady==true then return true end
+            if before.phase~='prepared'or before.proxyReady~=false then return false,'consumer_restart_phase'end
+
+            -- The bootstrap admission stays committed. Only this core-owned Attach can renew the local binding.
+            reattaching[name]='prepared'
+            local ok,result,reason=pcall(attach)
+            local after=snapshot(name)
+            local committed=reattaching[name]=='committed'
+            reattaching[name]=nil
+            if not ok or result~=true then return false,ok and reason or result end
+            if not committed or not after or after.phase~='attached'or after.proxyReady~=true
+                or not barrier.IsIngressOpen()then return false,'consumer_restart_not_committed'end
+            return true
+        end)
+    end
     function api.Close()closed=true;return pending==0 end
     function api.Progress()return{closed=closed,observed=observed,pending=pending,complete=closed and pending==0,operationalReady=false}end
     return api

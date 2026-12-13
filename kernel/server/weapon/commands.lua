@@ -1,10 +1,9 @@
--- Native command descriptors only; names and legacy diagnostic text are retained.
+-- Administrative diagnostic commands for the Forge and Ox catalogs.
 return function(ports)
     local services, library, native=assert(ports.services),assert(ports.library),assert(ports.native)
     local kernel, integrations, isReady=assert(ports.kernel),assert(ports.integrations),assert(ports.isReady)
     local PR={NotifyPos=ports.notifyPosition}
     local commands={}
-    local function command(name,handler,restricted)commands[#commands+1]={name=name,handler=handler,restricted=restricted}end
 local function notify(source, message, notifyType)
     if source <= 0 then
         native.print(('[forge-core] %s'):format(message))
@@ -34,13 +33,13 @@ local function canCheck(source)
     return services.WeaponService and services.WeaponService.canManage(source)
 end
 
-local function checkWeapon(source, args)
+local function checkWeapon(source, name)
     if not canCheck(source) then
         notify(source, 'Acesso negado.', 'error')
         return
     end
 
-    local weaponName = normalizeName(args and args[1])
+    local weaponName = normalizeName(name)
     if not weaponName then
         notify(source, 'Use: /armaqbx weapon_pistol', 'error')
         return
@@ -89,12 +88,17 @@ local function checkWeapon(source, args)
     notify(source, ('%s | %s | %s'):format(weaponName, qbxStatus, oxStatus), notifyType)
 end
 
-command('armaqbx', function(source, args)
-    checkWeapon(source, args)
-end, false)
-
-command('forgeweaponcheck', function(source, args)
-    checkWeapon(source, args)
-end, false)
+    commands[1]={
+        name={'armaqbx','forgeweaponcheck'},provider='pr',
+        properties={
+            help='Consulta o registro de uma arma no Forge e no inventário.',
+            access='admin',restricted=true,ace=ports.adminAce or 'forge-core.admin',
+            canAccess=canCheck,suggestionAccess=canCheck,
+            params={{name='arma',type='string',help='Nome da arma',optional=true}},
+        },
+        handler=function(source,args)
+            checkWeapon(source,args and args.arma)
+        end,
+    }
     return commands
 end

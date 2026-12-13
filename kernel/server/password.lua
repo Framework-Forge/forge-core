@@ -1,9 +1,10 @@
 -- Whole installed service; no automatic start, JSON load, listener or worker.
+local admissionPolicy = require 'kernel.server.admission_policy'
+
 return function(ports)
     local PR,library,native=assert(ports.config),assert(ports.library),assert(ports.native)
     local services,translate=assert(ports.services),assert(ports.translate)
     local api={Events={}}
-    local function listen(name,handler)api.Events[#api.Events+1]={name=name,handler=handler,network=false}end
     local GetCurrentResourceName=assert(native.GetCurrentResourceName,'GetCurrentResourceName port required')
     local IsPlayerAceAllowed=assert(native.IsPlayerAceAllowed,'IsPlayerAceAllowed port required')
     local Wait=assert(native.Wait,'Wait port required')
@@ -64,6 +65,7 @@ local function normalizeSettings(settings)
         cardDescription = tostring(settings.cardDescription or settings.card_description or PR.Password.Defaults.cardDescription or ''),
         placeholder = tostring(settings.placeholder or PR.Password.Defaults.placeholder or ''),
         submitText = tostring(settings.submitText or settings.submit_text or PR.Password.Defaults.submitText or ''),
+        admission = admissionPolicy.normalize(settings.admission),
     }
 end
 
@@ -85,8 +87,7 @@ local function escapeCardText(value)
     return value
 end
 
-local function buildPasswordCard()
-    local settings = Service.getSettings()
+local function buildPasswordCard(settings)
     local cardTitle = settings.cardTitle ~= '' and settings.cardTitle or translate('password.card_title')
     local cardDescription = settings.cardDescription ~= '' and settings.cardDescription or translate('password.card_description')
     local placeholder = settings.placeholder ~= '' and settings.placeholder or translate('password.placeholder')
@@ -150,6 +151,8 @@ function Service.getSafeSettings()
         cardDescription = settings.cardDescription,
         placeholder = settings.placeholder,
         submitText = settings.submitText,
+        admission = settings.admission,
+        queueAvailable = ports.queueAvailable == true,
     }
 end
 
@@ -161,7 +164,17 @@ end
 function Service.save(source, settings)
     if not canManage(source) then return false, 'no_permission' end
 
-    local normalized = normalizeSettings(settings)
+    local normalized
+    local editingAdmission = type(settings) == 'table' and settings.scope == 'admission'
+    if editingAdmission then
+        local admission, reason = admissionPolicy.validate(settings.admission)
+        if not admission then return false, reason end
+        normalized = Service.getSettings()
+        normalized.admission = admission
+    else
+        normalized = normalizeSettings(settings)
+        normalized.admission = admissionPolicy.normalize(Service.settings.admission)
+    end
     if normalized.password == '********' then
         normalized.password = tostring(Service.settings.password or '')
     end
@@ -175,11 +188,11 @@ function Service.save(source, settings)
     Service.settings = normalized
 
     notify(source, {
-        description = translate('notify.password.saved'),
+        description = editingAdmission and 'Regras de conexão salvas.' or translate('notify.password.saved'),
         type = 'success',
     })
 
-    return true, Service.getSettings()
+    return true, Service.getSafeSettings()
 end
 
 function Service.start()
@@ -188,29 +201,38 @@ function Service.start()
     return true
 end
 
-listen('playerConnecting', function(_, _, deferrals)
+function Service.checkAdmission(source, identifier)
+    return admissionPolicy.check(Service.getSettings().admission, source, identifier, IsPlayerAceAllowed)
+end
+
+function Service.useQueue()
+    return Service.getSettings().admission.queue
+end
+
+function Service.checkPassword(deferrals)
     local settings = Service.getSettings()
-    if not settings.enabled then return end
-    if settings.password == '' then return end
+    if not settings.enabled or settings.password == '' then return true end
 
-    deferrals.defer()
-    Wait(0)
     deferrals.update(translate('password.deferral_update'))
-    Wait(1000)
+    Wait(0)
 
-    deferrals.presentCard(buildPasswordCard(), function(data)
-        data = type(data) == 'table' and data or {}
-
-        if tostring(data.password or '') == settings.password then
-            deferrals.done()
-            return
-        end
-
-        deferrals.done(translate('password.wrong_password', {
-            support = settings.supportLink ~= '' and settings.supportLink or translate('password.no_support_link'),
-        }))
+    local submitted, correct = false, false
+    deferrals.presentCard(buildPasswordCard(settings), function(data)
+        if submitted then return end
+        submitted = true
+        correct = type(data) == 'table' and type(data.password) == 'string' and data.password == settings.password
     end)
-end)
+    for _ = 1, 1200 do
+        Wait(100)
+        if submitted then
+            if correct then return true end
+            return false, translate('password.wrong_password', {
+                support = settings.supportLink ~= '' and settings.supportLink or translate('password.no_support_link'),
+            })
+        end
+    end
+    return false, 'Tempo esgotado para informar a senha. Conecte novamente.'
+end
 
 library.wrapJsonMutations(PR.Password.Storage.file, Service, { 'save' })
 

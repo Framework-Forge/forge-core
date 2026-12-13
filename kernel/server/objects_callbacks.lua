@@ -8,6 +8,11 @@ describeCallback(PR.Objects.Callbacks.getAll, function(source)
     return true, service.getAll()
 end)
 
+describeCallback(PR.Objects.Callbacks.getAdmin, function(source)
+    if not service.canManage(source) then return false, 'no_permission' end
+    return true, service.getAll()
+end)
+
 describeCallback(PR.Objects.Callbacks.createScene, function(source, name)
     return service.createScene(source, name)
 end)
