@@ -16,7 +16,6 @@ return function(e)
   local optional={
    ['forge-loadscreen']=true,
    ['forge-backpack']=true,
-   ['forge-gym']=true,
    ['forge-rental']=true,
    ['pr_elevator']=true,
    ['codem-adminmenu']=true,
@@ -32,7 +31,7 @@ return function(e)
    if not selected then
     selected={}
     for _,spec in ipairs(consumers(side))do
-     if not optional[spec.name]or not inactive[e.GetResourceState(spec.name)]then selected[#selected+1]=spec end
+     if spec.name~='forge-gym' and (not optional[spec.name]or not inactive[e.GetResourceState(spec.name)])then selected[#selected+1]=spec end
     end
    end
    local out={};for i,spec in ipairs(selected)do local row={};for k,v in pairs(spec)do row[k]=v end;out[i]=row end

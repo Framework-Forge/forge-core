@@ -51,7 +51,7 @@
         "checking_whitelisted": "Hello %s. We are checking your allowance.",
         "exploit_banned": "You have been banned for cheating. Check our Discord for more information: %s",
         "exploit_dropped": "You Have Been Kicked For Exploitation",
-        "multichar_title": "Qbox Multichar",
+        "multichar_title": "Forge Multichar",
         "multichar_new_character": "New Character #%s",
         "multichar_locked_slot": "Locked slot #%s",
         "multichar_locked_slot_description": "Use a new_slot item on an existing character to unlock this slot.",

@@ -41,7 +41,7 @@
         "checking_whitelisted": "Merhaba %s. İzninizi kontrol ediyoruz.",
         "exploit_banned": "Hile yaptığınız için yasaklandınız. Daha fazla bilgi için Discord'umuza bakın: %s",
         "exploit_dropped": "Hile yaptığınız için atıldınız",
-        "multichar_title": "Qbox Çoklu Karakter",
+        "multichar_title": "Forge Çoklu Karakter",
         "multichar_new_character": "Yeni Karakter #%s",
         "char_male": "Erkek",
         "char_female": "Kadın",

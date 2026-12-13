@@ -40,7 +40,7 @@
         "checking_whitelisted": "您好 %s。我们正在检查您是否在白名单内。",
         "exploit_banned": "您因作弊被封禁。请查看我们的Discord以了解更多信息：%s",
         "exploit_dropped": "您因利用漏洞被移出服务器。",
-        "multichar_title": "Qbox 多角色系统",
+        "multichar_title": "Forge 多角色系统",
         "multichar_new_character": "新角色 #%s",
         "char_male": "男",
         "char_female": "女",

@@ -57,9 +57,9 @@ return function(p)
    and compat.Progress().phase=='installed'and native.Progress().phase=='installed'and control.Progress().phase=='installed'
  end
  function api.CompatibilityReady()return api.IsInstalled()and compat.IsReady()==true end
- function api.ReattachConsumer(name,attach)
+ function api.ReattachConsumer(name,attach,lateSpec)
   if not api.IsInstalled()then return false,'publication_unavailable'end
-  return track(admission.Reattach,name,attach)
+  return track(admission.Reattach,name,attach,lateSpec)
  end
  function api.Close()
   phase='closing';local clean=true

@@ -1,41 +1,60 @@
 {
   "claimed": {},
   "items": [],
-  "prologue": {
-    "autopilotMaxSpeed": 60.0,
+  "settings": {
+    "autoGiveOnFirstJoin": false,
     "enabled": true,
-    "finishBehavior": "lamar_drives_away",
+    "oncePerCharacter": true
+  },
+  "prologue": {
     "lamarModel": "ig_lamardavis",
-    "lamarStart": {
-      "coords": {
-        "x": -1039.54,
-        "y": -2731.74,
-        "z": 19.17
-      },
-      "heading": 270.0
-    },
-    "start": {
+    "vehicleModel": "Chino",
+    "finishBehavior": "lamar_drives_away",
+    "vehicleStart": {
+      "heading": 241.14,
       "coords": {
         "x": -1033.56,
         "y": -2730.87,
         "z": 19.56
-      },
-      "heading": 241.14
+      }
     },
+    "enabled": true,
     "stops": [
       {
-        "arrivalText": "Boa chegamos.\nAqui rola varios roles e encontros daora.",
         "blipColor": 5,
+        "coords": {
+          "x": 147.305,
+          "y": -1026.47,
+          "z": 28.793
+        },
+        "routeText": "Aqui fica a praça.",
         "blipSprite": 1,
+        "enabled": true,
+        "nextText": "Delegacia",
+        "title": "Praça",
+        "rewards": [
+          {
+            "metadata": [],
+            "enabled": true,
+            "item": "phone",
+            "dialogue": "Voce tem celular?\nPega esse celular você vai precisar!",
+            "id": "phone_80_1",
+            "progress": 80,
+            "duration": 5000,
+            "count": 1
+          }
+        ],
+        "heading": 249.66,
+        "id": "praa",
         "cameraFrames": [
           {
+            "fov": 50.0,
             "coords": {
               "x": 153.949,
               "y": -1024.013,
               "z": 29.716
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 0.0,
               "y": 0.0,
@@ -43,13 +62,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 166.616,
               "y": -1018.237,
               "z": 29.716
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 0.0,
               "y": 0.0,
@@ -57,13 +76,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 175.608,
               "y": -1008.877,
               "z": 29.716
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 0.0,
               "y": 0.0,
@@ -71,13 +90,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 147.171,
               "y": -1025.868,
               "z": 29.716
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 0.0,
               "y": 0.0,
@@ -85,13 +104,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 165.335,
               "y": -1016.287,
               "z": 29.716
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 0.0,
               "y": 0.0,
@@ -99,13 +118,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 172.721,
               "y": -1009.089,
               "z": 37.236
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 0.0,
               "y": 0.0,
@@ -113,13 +132,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 180.697,
               "y": -997.649,
               "z": 38.71
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -27.48,
               "y": 0.0,
@@ -127,13 +146,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 180.414,
               "y": -984.575,
               "z": 34.19
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -9.94,
               "y": 21.28,
@@ -141,13 +160,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 180.761,
               "y": -975.311,
               "z": 32.571
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -9.76,
               "y": 56.88,
@@ -155,13 +174,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 184.395,
               "y": -963.251,
               "z": 31.304
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 1.32,
               "y": 68.05,
@@ -169,13 +188,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 196.823,
               "y": -942.543,
               "z": 31.86
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 1.32,
               "y": 119.48,
@@ -183,13 +202,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 208.566,
               "y": -925.96,
               "z": 32.314
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 1.32,
               "y": 178.53,
@@ -197,13 +216,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 219.086,
               "y": -915.259,
               "z": 32.66
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 1.32,
               "y": 230.81,
@@ -211,13 +230,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 225.112,
               "y": -910.934,
               "z": 32.75
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -0.36,
               "y": 230.81,
@@ -225,13 +244,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 232.049,
               "y": -881.478,
               "z": 32.562
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -0.36,
               "y": 385.27,
@@ -239,13 +258,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 244.455,
               "y": -877.805,
               "z": 39.651
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 26.97,
               "y": 385.27,
@@ -253,13 +272,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 248.898,
               "y": -883.234,
               "z": 43.453
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 18.38,
               "y": 385.27,
@@ -267,13 +286,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 248.898,
               "y": -883.234,
               "z": 43.453
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 18.38,
               "y": 385.27,
@@ -281,13 +300,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 219.735,
               "y": -913.347,
               "z": 56.642
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -3.3,
               "y": 385.27,
@@ -295,13 +314,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 204.891,
               "y": -930.232,
               "z": 55.339
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -3.3,
               "y": 385.27,
@@ -309,13 +328,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 169.222,
               "y": -953.914,
               "z": 52.841
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -3.3,
               "y": 312.38,
@@ -323,13 +342,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 151.621,
               "y": -966.998,
               "z": 51.816
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -14.34,
               "y": 286.36,
@@ -337,13 +356,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 149.937,
               "y": -972.541,
               "z": 51.217
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 4.19,
               "y": 286.36,
@@ -351,13 +370,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 147.415,
               "y": -981.757,
               "z": 49.426
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -10.62,
               "y": 286.36,
@@ -365,13 +384,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 144.192,
               "y": -998.427,
               "z": 44.614
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -29.9,
               "y": 358.8,
@@ -379,13 +398,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 145.847,
               "y": -1012.394,
               "z": 36.547
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -28.37,
               "y": 358.8,
@@ -393,13 +412,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 146.998,
               "y": -1019.071,
               "z": 32.887
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -28.37,
               "y": 358.8,
@@ -407,69 +426,69 @@
             }
           }
         ],
-        "coords": {
-          "x": 147.305,
-          "y": -1026.47,
-          "z": 28.793
-        },
-        "enabled": true,
-        "heading": 249.66,
-        "id": "praa",
-        "nextText": "Delegacia",
-        "rewards": [
-          {
-            "count": 1,
-            "dialogue": "Voce tem celular?\nPega esse celular você vai precisar!",
-            "duration": 5000,
-            "enabled": true,
-            "id": "phone_80_1",
-            "item": "phone",
-            "metadata": [],
-            "progress": 80
-          }
-        ],
+        "arrivalText": "Boa chegamos.\nAqui rola varios roles e encontros daora.",
         "routeDialogs": [
           {
-            "duration": 8000,
             "id": "vamos_para_a_praa_quero_te_mostrar",
+            "duration": 8000,
             "progress": 0,
             "text": "Vamos para a praça quero te mostrar."
           },
           {
-            "duration": 5000,
             "id": "tu_vai_curtir_l_tem_muitos_encontros_e_roles_daora",
+            "duration": 5000,
             "progress": 25,
             "text": "Tu vai curtir lá, tem muitos encontros e roles daora."
           },
           {
-            "duration": 5000,
             "id": "estamos_quase_l",
+            "duration": 5000,
             "progress": 70,
             "text": "Estamos quase lá!"
           },
           {
-            "duration": 5000,
             "id": "pega_a_direita_ai",
+            "duration": 5000,
             "progress": 71,
             "text": "Pega a direita ai."
           }
-        ],
-        "routeText": "Aqui fica a praça.",
-        "title": "Praça"
+        ]
       },
       {
-        "arrivalText": "Se liga ai.\nAqui o mike fica só palmeando nos mané, nao quero ter que te tirar desse chiqueiro!",
         "blipColor": 5,
+        "coords": {
+          "x": 402.605,
+          "y": -1015.798,
+          "z": 28.848
+        },
+        "routeText": "Vamos la nos maike.\nTe mostrar onde os tralha ficam!",
         "blipSprite": 1,
+        "enabled": true,
+        "nextText": "Casa do lamar",
+        "title": "Delegacia da praça",
+        "rewards": [
+          {
+            "metadata": [],
+            "enabled": true,
+            "item": "water",
+            "dialogue": "Pega essa agua, sempre que precisar de comprar algo para fome e sede nao se esqueça das lojinhas!",
+            "id": "water_50_1",
+            "progress": 50,
+            "duration": 8000,
+            "count": 1
+          }
+        ],
+        "heading": 357.39,
+        "id": "delegacia_da_praa",
         "cameraFrames": [
           {
+            "fov": 50.0,
             "coords": {
               "x": 402.64,
               "y": -1015.027,
               "z": 29.748
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 0.0,
               "y": 0.0,
@@ -477,13 +496,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 406.096,
               "y": -1001.627,
               "z": 31.452
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 0.0,
               "y": 0.0,
@@ -491,13 +510,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 412.434,
               "y": -987.861,
               "z": 31.452
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 0.0,
               "y": 30.07,
@@ -505,13 +524,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 420.784,
               "y": -983.808,
               "z": 32.923
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -9.82,
               "y": 0.63,
@@ -519,13 +538,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 435.409,
               "y": -982.041,
               "z": 31.356
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -2.12,
               "y": 0.63,
@@ -533,13 +552,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 443.453,
               "y": -983.29,
               "z": 31.054
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -2.12,
               "y": 0.63,
@@ -547,13 +566,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 444.539,
               "y": -983.458,
               "z": 31.013
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -2.12,
               "y": 0.63,
@@ -561,13 +580,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 444.027,
               "y": -989.498,
               "z": 31.283
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 4.26,
               "y": 0.63,
@@ -575,13 +594,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 444.665,
               "y": -993.566,
               "z": 31.52
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 2.37,
               "y": -32.95,
@@ -589,13 +608,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 445.143,
               "y": -995.266,
               "z": 31.593
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 2.37,
               "y": -32.95,
@@ -603,13 +622,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 446.892,
               "y": -995.14,
               "z": 31.666
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 2.37,
               "y": -32.95,
@@ -617,13 +636,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 447.421,
               "y": -992.995,
               "z": 31.757
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 2.37,
               "y": -14.71,
@@ -631,13 +650,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 447.609,
               "y": -990.953,
               "z": 29.793
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -39.13,
               "y": 4.9,
@@ -645,13 +664,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 447.487,
               "y": -989.078,
               "z": 28.264
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -18.38,
               "y": 30.04,
@@ -659,13 +678,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 448.321,
               "y": -986.821,
               "z": 28.029
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -5.59,
               "y": 30.04,
@@ -673,13 +692,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 458.056,
               "y": -985.719,
               "z": 26.779
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -7.27,
               "y": 30.04,
@@ -687,13 +706,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 462.421,
               "y": -985.581,
               "z": 26.476
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 2.18,
               "y": 41.23,
@@ -701,13 +720,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 463.408,
               "y": -986.769,
               "z": 26.535
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 2.18,
               "y": 41.23,
@@ -715,13 +734,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 463.408,
               "y": -986.769,
               "z": 26.535
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 2.18,
               "y": 41.23,
@@ -729,13 +748,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": 463.661,
               "y": -989.199,
               "z": 26.628
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -29.69,
               "y": 2.16,
@@ -743,44 +762,33 @@
             }
           }
         ],
-        "coords": {
-          "x": 402.605,
-          "y": -1015.798,
-          "z": 28.848
-        },
-        "enabled": true,
-        "heading": 357.39,
-        "id": "delegacia_da_praa",
-        "nextText": "Casa do lamar",
-        "rewards": [
-          {
-            "count": 1,
-            "dialogue": "Pega essa agua, sempre que precisar de comprar algo para fome e sede nao se esqueça das lojinhas!",
-            "duration": 8000,
-            "enabled": true,
-            "id": "water_50_1",
-            "item": "water",
-            "metadata": [],
-            "progress": 50
-          }
-        ],
-        "routeDialogs": [],
-        "routeText": "Vamos la nos maike.\nTe mostrar onde os tralha ficam!",
-        "title": "Delegacia da praça"
+        "arrivalText": "Se liga ai.\nAqui o mike fica só palmeando nos mané, nao quero ter que te tirar desse chiqueiro!",
+        "routeDialogs": []
       },
       {
-        "arrivalText": "Valeu, agora rala e fica esperto meu mano!",
         "blipColor": 5,
+        "coords": {
+          "x": -107.305,
+          "y": -1599.563,
+          "z": 31.172
+        },
+        "routeText": "Quase lá mano!",
         "blipSprite": 1,
+        "enabled": true,
+        "nextText": "",
+        "title": "Casa do Lamar",
+        "rewards": [],
+        "heading": 136.25,
+        "id": "casa_do_lamar",
         "cameraFrames": [
           {
+            "fov": 50.0,
             "coords": {
               "x": -107.305,
               "y": -1599.563,
               "z": 32.75
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 0.0,
               "y": 0.0,
@@ -788,13 +796,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": -99.079,
               "y": -1607.931,
               "z": 32.75
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 0.0,
               "y": 0.0,
@@ -802,13 +810,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": -95.305,
               "y": -1609.958,
               "z": 32.75
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 0.0,
               "y": 0.0,
@@ -816,13 +824,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": -96.338,
               "y": -1612.151,
               "z": 32.75
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 0.0,
               "y": 0.0,
@@ -830,13 +838,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": -99.691,
               "y": -1618.235,
               "z": 33.19
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 19.34,
               "y": 0.0,
@@ -844,13 +852,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": -99.691,
               "y": -1618.235,
               "z": 33.19
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 19.34,
               "y": 0.0,
@@ -858,13 +866,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": -103.887,
               "y": -1622.845,
               "z": 35.297
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 17.69,
               "y": 0.0,
@@ -872,13 +880,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": -106.591,
               "y": -1626.33,
               "z": 36.704
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 17.69,
               "y": -36.54,
@@ -886,13 +894,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": -107.63,
               "y": -1628.149,
               "z": 37.372
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 17.69,
               "y": -36.54,
@@ -900,13 +908,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": -106.407,
               "y": -1629.474,
               "z": 37.475
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 3.27,
               "y": -36.54,
@@ -914,13 +922,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": -103.695,
               "y": -1632.412,
               "z": 37.138
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -4.81,
               "y": -36.54,
@@ -928,13 +936,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": -99.615,
               "y": -1634.292,
               "z": 36.958
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 3.17,
               "y": -36.54,
@@ -942,13 +950,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": -99.615,
               "y": -1634.292,
               "z": 36.958
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -18.61,
               "y": -1.9,
@@ -956,13 +964,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": -92.251,
               "y": -1627.123,
               "z": 33.645
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -4.3,
               "y": -1.9,
@@ -970,13 +978,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": -85.157,
               "y": -1618.506,
               "z": 32.81
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -4.3,
               "y": -1.9,
@@ -984,13 +992,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": -80.814,
               "y": -1614.278,
               "z": 32.354
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -4.3,
               "y": -27.18,
@@ -998,13 +1006,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": -80.459,
               "y": -1611.132,
               "z": 32.169
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -4.3,
               "y": -27.18,
@@ -1012,13 +1020,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": -85.093,
               "y": -1606.868,
               "z": 33.297
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 24.62,
               "y": -27.18,
@@ -1026,13 +1034,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": -86.511,
               "y": -1605.562,
               "z": 34.771
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 37.42,
               "y": -27.18,
@@ -1040,13 +1048,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": -86.511,
               "y": -1605.562,
               "z": 34.771
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 51.94,
               "y": -27.18,
@@ -1054,13 +1062,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": -90.136,
               "y": -1606.618,
               "z": 35.78
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": 10.04,
               "y": -27.18,
@@ -1068,13 +1076,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": -91.014,
               "y": -1608.267,
               "z": 35.127
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -19.28,
               "y": -27.18,
@@ -1082,13 +1090,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": -92.774,
               "y": -1611.572,
               "z": 33.817
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -19.28,
               "y": 40.09,
@@ -1096,13 +1104,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": -94.05,
               "y": -1610.849,
               "z": 33.304
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -19.28,
               "y": 40.09,
@@ -1110,13 +1118,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": -97.498,
               "y": -1607.71,
               "z": 33.166
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -1.7,
               "y": 40.09,
@@ -1124,13 +1132,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": -100.223,
               "y": -1605.231,
               "z": 33.056
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -1.7,
               "y": -6.02,
@@ -1138,13 +1146,13 @@
             }
           },
           {
+            "fov": 50.0,
             "coords": {
               "x": -103.266,
               "y": -1603.649,
               "z": 32.954
             },
             "duration": 2500,
-            "fov": 50.0,
             "rot": {
               "x": -1.7,
               "y": -6.02,
@@ -1152,35 +1160,27 @@
             }
           }
         ],
-        "coords": {
-          "x": -107.305,
-          "y": -1599.563,
-          "z": 31.172
-        },
-        "enabled": true,
-        "heading": 136.25,
-        "id": "casa_do_lamar",
-        "nextText": "",
-        "rewards": [],
-        "routeDialogs": [],
-        "routeText": "Quase lá mano!",
-        "title": "Casa do Lamar"
+        "arrivalText": "Valeu, agora rala e fica esperto meu mano!",
+        "routeDialogs": []
       }
     ],
-    "vehicleModel": "Chino",
-    "vehicleStart": {
+    "start": {
+      "heading": 241.14,
       "coords": {
         "x": -1033.56,
         "y": -2730.87,
         "z": 19.56
-      },
-      "heading": 241.14
-    }
+      }
+    },
+    "lamarStart": {
+      "heading": 270.0,
+      "coords": {
+        "x": -1039.54,
+        "y": -2731.74,
+        "z": 19.17
+      }
+    },
+    "autopilotMaxSpeed": 60.0
   },
-  "rewardClaims": {},
-  "settings": {
-    "autoGiveOnFirstJoin": false,
-    "enabled": true,
-    "oncePerCharacter": true
-  }
+  "rewardClaims": {}
 }

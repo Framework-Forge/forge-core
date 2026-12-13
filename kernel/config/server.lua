@@ -178,7 +178,7 @@ return {
             ["license2:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"] = 5,
         },
 
-        defaultNumberOfCharacters = 3, -- Definir quantidade máxima de caracteres padrão (máximo 3 caracteres definidos por padrão)
+        defaultNumberOfCharacters = 5, -- Definir quantidade máxima de caracteres padrão (máximo 3 caracteres definidos por padrão)
     },
 
     -- esta configuração é apenas para eventos principais. colocar outros webhooks aqui não terá efeito

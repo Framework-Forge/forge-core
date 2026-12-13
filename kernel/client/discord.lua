@@ -16,7 +16,10 @@ return function(ports)
     local globalState = assert(ports.globalState, 'global state view required')
 local discord = config.discord
 
-if not discord.enabled then
+local appId = native.GetConvar('forge:discordAppId', '')
+if appId == '' then appId = discord.appId end
+
+if not discord.enabled or type(appId) ~= 'string' or not appId:match('^[1-9]%d+$') then
     function api.Initialize() return false end
     return api
 end
@@ -31,13 +34,19 @@ end)
 local initialized = false
 function api.Initialize()
     if initialized then return false end
-native.SetDiscordAppId(discord.appId)
-native.SetDiscordRichPresenceAsset(discord.largeIcon.icon)
-native.SetDiscordRichPresenceAssetText(discord.largeIcon.text)
-native.SetDiscordRichPresenceAssetSmall(discord.smallIcon.icon)
-native.SetDiscordRichPresenceAssetSmallText(discord.smallIcon.text)
-native.SetDiscordRichPresenceAction(0, discord.firstButton.text, discord.firstButton.link)
-native.SetDiscordRichPresenceAction(1, discord.secondButton.text, discord.secondButton.link)
+    native.SetDiscordAppId(appId)
+    local largeIcon = native.GetConvar('forge:discordLargeAsset', '')
+    if largeIcon == '' then largeIcon = discord.largeIcon.icon end
+    if largeIcon ~= '' then
+        native.SetDiscordRichPresenceAsset(largeIcon)
+        native.SetDiscordRichPresenceAssetText(discord.largeIcon.text)
+    end
+    if discord.smallIcon.icon ~= '' then
+        native.SetDiscordRichPresenceAssetSmall(discord.smallIcon.icon)
+        native.SetDiscordRichPresenceAssetSmallText(discord.smallIcon.text)
+    end
+    native.SetDiscordRichPresenceAction(0, discord.firstButton.text, discord.firstButton.link)
+    native.SetDiscordRichPresenceAction(1, discord.secondButton.text, discord.secondButton.link)
     initialized = true
     return true
 end

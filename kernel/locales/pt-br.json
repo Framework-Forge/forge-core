@@ -48,7 +48,7 @@
         "checking_whitelisted": "Olá %s. Estamos verificando sua whitelist.",
         "exploit_banned": "Você foi banido por trapaça. Verifique nosso Discord para mais informações: %s",
         "exploit_dropped": "Você foi expulso por exploração",
-        "multichar_title": "Qbox Multichar",
+        "multichar_title": "Personagens Forge",
         "multichar_new_character": "Novo Personagem #%s",
         "multichar_locked_slot": "Slot bloqueado #%s",
         "multichar_locked_slot_description": "Use o item new_slot em um personagem existente para liberar este slot.",

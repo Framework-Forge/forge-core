@@ -1,1 +1,84 @@
-{"settings":{"enabled":true},"revision":20487,"nextFarmId":2,"usage":{"ETK100KY:1:oleo_motor_nv4":{"day":"2026-07-13","lastAt":1783921935},"ETK100KY:1:farm":{"day":"2026-07-13","lastAt":1783922907},"RE036OYR:1:farm":{"day":"2026-08-25","lastAt":1787631357}},"farms":[{"name":"Teste","groupType":"job","enabled":true,"id":1,"public":true,"items":[{"points":[{"y":6463.541,"x":-107.561,"z":31.123},{"y":6465.897,"x":-115.355,"z":31.117},{"y":6472.647,"x":-115.651,"z":31.611}],"reward":"oleo_motor_nv4","enabled":true,"collectTime":3000,"id":"oleo_motor_nv4","max":1,"required":{"durability":0,"item":"","vehicle":""},"min":1,"unlimited":false,"extraItems":[{"item":"ammo-9","max":4,"min":1}],"animation":{"preset":"pickup","dict":"","scenario":"","mode":"preset","anim":""},"limits":{"maxPerRoute":10,"enabled":true,"onceDaily":false,"scope":"farm","cooldownMinutes":4},"label":"Oleo","randomRoute":true}],"start":{"coords":{"y":6469.646,"x":-105.406,"z":31.434},"label":"Abrir farm","rotation":157.74},"minGrade":0,"groupName":""}]}
+{
+  "settings": {
+    "enabled": true
+  },
+  "revision": 20487,
+  "nextFarmId": 2,
+  "usage": {},
+  "farms": [
+    {
+      "name": "Teste",
+      "groupType": "job",
+      "enabled": true,
+      "id": 1,
+      "public": true,
+      "items": [
+        {
+          "points": [
+            {
+              "y": 6463.541,
+              "x": -107.561,
+              "z": 31.123
+            },
+            {
+              "y": 6465.897,
+              "x": -115.355,
+              "z": 31.117
+            },
+            {
+              "y": 6472.647,
+              "x": -115.651,
+              "z": 31.611
+            }
+          ],
+          "reward": "oleo_motor_nv4",
+          "enabled": true,
+          "collectTime": 3000,
+          "id": "oleo_motor_nv4",
+          "max": 1,
+          "required": {
+            "durability": 0,
+            "item": "",
+            "vehicle": ""
+          },
+          "min": 1,
+          "unlimited": false,
+          "extraItems": [
+            {
+              "item": "ammo-9",
+              "max": 4,
+              "min": 1
+            }
+          ],
+          "animation": {
+            "preset": "pickup",
+            "dict": "",
+            "scenario": "",
+            "mode": "preset",
+            "anim": ""
+          },
+          "limits": {
+            "maxPerRoute": 10,
+            "enabled": true,
+            "onceDaily": false,
+            "scope": "farm",
+            "cooldownMinutes": 4
+          },
+          "label": "Oleo",
+          "randomRoute": true
+        }
+      ],
+      "start": {
+        "coords": {
+          "y": 6469.646,
+          "x": -105.406,
+          "z": 31.434
+        },
+        "label": "Abrir farm",
+        "rotation": 157.74
+      },
+      "minGrade": 0,
+      "groupName": ""
+    }
+  ]
+}

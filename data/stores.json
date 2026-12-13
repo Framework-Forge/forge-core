@@ -1,1982 +1,1757 @@
 {
-  "revision": 0,
   "settings": {
-    "blacklist": [],
-    "dailyStockEnabled": true,
-    "defaultDailyStock": 10,
     "enabled": true,
-    "lastRestock": "",
-    "salesEnabled": true,
-    "stockModelVersion": 4
+    "lastRestock": "2026-12-13",
+    "blacklist": [],
+    "defaultDailyStock": 10,
+    "stockModelVersion": 4,
+    "dailyStockEnabled": true,
+    "salesEnabled": true
   },
   "stores": [
     {
-      "balance": 0,
-      "blip": {
-        "color": 69,
-        "enabled": true,
-        "scale": 0.8,
-        "sprite": 59
-      },
-      "coords": {
-        "x": -1304.412,
-        "y": -392.911,
-        "z": 36.696
-      },
-      "currencyBalances": {},
       "enabled": true,
       "id": "ammu_nation",
+      "label": "Ammu Nation Brasil",
+      "saleListed": true,
+      "purchasePrice": 278000,
+      "coords": {
+        "z": 36.696,
+        "y": -392.911,
+        "x": -1304.412
+      },
+      "rotation": 297.06,
       "items": [
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": ".22 Long Rifle",
-          "name": "ammo-22",
-          "price": 12
+          "currency": "money",
+          "price": 12,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "ammo-22"
         },
         {
-          "currency": "money",
-          "dailyStock": 0,
-          "enabled": true,
           "label": "9mm",
-          "name": "ammo-9",
-          "price": 15
-        },
-        {
           "currency": "money",
-          "dailyStock": 45,
+          "price": 15,
           "enabled": true,
-          "label": "Bola de Baseball",
-          "name": "WEAPON_BALL",
-          "price": 79
-        },
-        {
-          "currency": "money",
-          "dailyStock": 15,
-          "enabled": true,
-          "label": "Cacetete",
-          "name": "WEAPON_NIGHTSTICK",
-          "price": 153
-        },
-        {
-          "currency": "money",
-          "dailyStock": 3,
-          "enabled": true,
-          "label": "Canivete",
-          "name": "WEAPON_SWITCHBLADE",
-          "price": 230
-        },
-        {
-          "currency": "money",
           "dailyStock": 0,
-          "enabled": true,
-          "label": "Dirty Money",
-          "name": "black_money",
-          "price": 35
+          "name": "ammo-9"
         },
         {
+          "label": "Bola de Baseball",
           "currency": "money",
-          "dailyStock": 2,
+          "price": 79,
           "enabled": true,
-          "label": "Faca de pesca",
-          "name": "WEAPON_KNIFE",
-          "price": 137
+          "dailyStock": 45,
+          "name": "WEAPON_BALL"
         },
         {
+          "label": "Cacetete",
           "currency": "money",
-          "dailyStock": 23,
+          "price": 153,
           "enabled": true,
-          "label": "Lanterna Tática",
-          "name": "WEAPON_FLASHLIGHT",
-          "price": 83
-        },
-        {
-          "currency": "money",
           "dailyStock": 15,
-          "enabled": true,
-          "label": "Machadinho",
-          "name": "WEAPON_BATTLEAXE",
-          "price": 375
+          "name": "WEAPON_NIGHTSTICK"
         },
         {
+          "label": "Canivete",
           "currency": "money",
-          "dailyStock": 75,
+          "price": 230,
           "enabled": true,
-          "label": "Martelo",
-          "name": "WEAPON_HAMMER",
-          "price": 63
-        },
-        {
-          "currency": "money",
-          "dailyStock": 2,
-          "enabled": true,
-          "label": "Pé de Cabra",
-          "name": "WEAPON_CROWBAR",
-          "price": 249
-        },
-        {
-          "currency": "money",
-          "dailyStock": 35,
-          "enabled": true,
-          "label": "Sinalizador",
-          "name": "WEAPON_FLARE",
-          "price": 25
-        },
-        {
-          "currency": "money",
           "dailyStock": 3,
+          "name": "WEAPON_SWITCHBLADE"
+        },
+        {
+          "label": "Dirty Money",
+          "currency": "money",
+          "price": 35,
           "enabled": true,
+          "dailyStock": 0,
+          "name": "black_money"
+        },
+        {
+          "label": "Faca de pesca",
+          "currency": "money",
+          "price": 137,
+          "enabled": true,
+          "dailyStock": 2,
+          "name": "WEAPON_KNIFE"
+        },
+        {
+          "label": "Lanterna Tática",
+          "currency": "money",
+          "price": 83,
+          "enabled": true,
+          "dailyStock": 23,
+          "name": "WEAPON_FLASHLIGHT"
+        },
+        {
+          "label": "Machadinho",
+          "currency": "money",
+          "price": 375,
+          "enabled": true,
+          "dailyStock": 15,
+          "name": "WEAPON_BATTLEAXE"
+        },
+        {
+          "label": "Martelo",
+          "currency": "money",
+          "price": 63,
+          "enabled": true,
+          "dailyStock": 75,
+          "name": "WEAPON_HAMMER"
+        },
+        {
+          "label": "Pé de Cabra",
+          "currency": "money",
+          "price": 249,
+          "enabled": true,
+          "dailyStock": 2,
+          "name": "WEAPON_CROWBAR"
+        },
+        {
+          "label": "Sinalizador",
+          "currency": "money",
+          "price": 25,
+          "enabled": true,
+          "dailyStock": 35,
+          "name": "WEAPON_FLARE"
+        },
+        {
           "label": "Taco de Golf",
-          "name": "WEAPON_GOLFCLUB",
-          "price": 699
+          "currency": "money",
+          "price": 699,
+          "enabled": true,
+          "dailyStock": 3,
+          "name": "WEAPON_GOLFCLUB"
         }
       ],
-      "label": "Ammu Nation Brasil",
-      "managers": [],
-      "owner": "",
-      "ownerName": "",
-      "ownerPhone": "",
+      "blip": {
+        "enabled": true,
+        "scale": 0.8,
+        "sprite": 59,
+        "color": 69
+      },
       "points": [
         {
           "coords": {
-            "x": -1304.412,
+            "z": 36.696,
             "y": -392.911,
-            "z": 36.696
+            "x": -1304.412
           },
           "rotation": 297.06
         },
         {
           "coords": {
-            "x": -1304.721,
+            "z": 36.696,
             "y": -394.503,
-            "z": 36.696
+            "x": -1304.721
           },
           "rotation": 297.12
         },
         {
           "coords": {
-            "x": -1307.993,
+            "z": 36.696,
             "y": -395.547,
-            "z": 36.696
+            "x": -1307.993
           },
           "rotation": 297.12
         },
         {
           "coords": {
-            "x": -1308.703,
+            "z": 36.696,
             "y": -390.274,
-            "z": 36.696
+            "x": -1308.703
           },
           "rotation": 264.5
         }
       ],
-      "purchasePrice": 278000,
-      "rotation": 297.06,
-      "saleListed": false,
-      "sales": [],
-      "salesPaused": false,
-      "stock": {},
       "targetLabel": "Ammu Nation Pierre"
     },
     {
-      "balance": 0,
-      "blip": {
-        "color": 69,
-        "enabled": true,
-        "scale": 0.8,
-        "sprite": 110
-      },
-      "coords": {
-        "x": -660.619,
-        "y": -937.012,
-        "z": 21.83
-      },
-      "currencyBalances": {},
       "enabled": true,
       "id": "ammunation_1",
+      "label": "Ammunation 1",
+      "saleListed": false,
+      "purchasePrice": 0,
+      "coords": {
+        "z": 21.83,
+        "y": -937.012,
+        "x": -660.619
+      },
+      "rotation": 179.22,
       "items": [
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "9mm",
-          "name": "ammo-9",
-          "price": 23
+          "currency": "money",
+          "price": 23,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "ammo-9"
         },
         {
-          "currency": "money",
-          "dailyStock": 61,
-          "enabled": true,
           "label": "Bat",
-          "name": "WEAPON_BAT",
-          "price": 100
+          "currency": "money",
+          "price": 100,
+          "enabled": true,
+          "dailyStock": 61,
+          "name": "WEAPON_BAT"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Knife",
-          "name": "WEAPON_KNIFE",
-          "price": 200
+          "currency": "money",
+          "price": 200,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "WEAPON_KNIFE"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Pistola",
           "name": "WEAPON_PISTOL",
-          "price": 1000
+          "price": 1000,
+          "currency": "money",
+          "enabled": true,
+          "dailyStock": 50,
+          "metadata": {
+            "registered": true
+          }
         }
       ],
-      "label": "Ammunation 1",
-      "managers": [],
-      "owner": "",
-      "ownerName": "",
-      "ownerPhone": "",
+      "blip": {
+        "enabled": true,
+        "scale": 0.8,
+        "sprite": 110,
+        "color": 69
+      },
       "points": [
         {
           "coords": {
-            "x": -660.619,
+            "z": 21.83,
             "y": -937.012,
-            "z": 21.83
+            "x": -660.619
           },
           "rotation": 179.22
         },
         {
           "coords": {
-            "x": -665.322,
+            "z": 21.829,
             "y": -938.617,
-            "z": 21.829
+            "x": -665.322
           },
           "rotation": 140.81
         }
       ],
-      "purchasePrice": 0,
-      "rotation": 179.22,
-      "saleListed": false,
-      "sales": [],
-      "salesPaused": false,
-      "stock": {},
       "targetLabel": ""
     },
     {
-      "balance": 0,
-      "blip": {
-        "color": 69,
-        "enabled": true,
-        "scale": 0.8,
-        "sprite": 110
-      },
-      "coords": {
-        "x": 808.86,
-        "y": -2158.5,
-        "z": 29.73
-      },
-      "currencyBalances": {},
       "enabled": true,
       "id": "ammunation_2",
-      "items": [
-        {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
-          "label": "9mm",
-          "name": "ammo-9",
-          "price": 27
-        },
-        {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
-          "label": "Bat",
-          "name": "WEAPON_BAT",
-          "price": 100
-        },
-        {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
-          "label": "Knife",
-          "name": "WEAPON_KNIFE",
-          "price": 200
-        },
-        {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
-          "label": "Pistola",
-          "name": "WEAPON_PISTOL",
-          "price": 1000
-        }
-      ],
-      "label": "Ammunation 2",
-      "managers": [],
-      "owner": "",
-      "ownerName": "",
-      "ownerPhone": "",
       "points": [
         {
           "coords": {
-            "x": 808.86,
+            "z": 29.73,
             "y": -2158.5,
-            "z": 29.73
+            "x": 808.86
           },
           "rotation": 360.0
         }
       ],
-      "purchasePrice": 0,
-      "rotation": 360.0,
-      "saleListed": false,
-      "sales": [],
-      "salesPaused": false,
-      "stock": {}
-    },
-    {
-      "balance": 0,
-      "blip": {
-        "color": 69,
-        "enabled": true,
-        "scale": 0.8,
-        "sprite": 110
-      },
-      "coords": {
-        "x": 1693.57,
-        "y": 3761.6,
-        "z": 34.82
-      },
-      "currencyBalances": {},
-      "enabled": true,
-      "id": "ammunation_3",
       "items": [
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "9mm",
-          "name": "ammo-9",
-          "price": 5
+          "currency": "money",
+          "price": 27,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "ammo-9"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Bat",
-          "name": "WEAPON_BAT",
-          "price": 100
+          "currency": "money",
+          "price": 100,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "WEAPON_BAT"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Knife",
-          "name": "WEAPON_KNIFE",
-          "price": 200
+          "currency": "money",
+          "price": 200,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "WEAPON_KNIFE"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Pistola",
           "name": "WEAPON_PISTOL",
-          "price": 1000
+          "price": 1000,
+          "currency": "money",
+          "enabled": true,
+          "dailyStock": 50,
+          "metadata": {
+            "registered": true
+          }
         }
       ],
-      "label": "Ammunation 3",
-      "managers": [],
-      "owner": "",
-      "ownerName": "",
-      "ownerPhone": "",
+      "label": "Ammunation 2",
+      "saleListed": false,
+      "blip": {
+        "enabled": true,
+        "scale": 0.8,
+        "sprite": 110,
+        "color": 69
+      },
+      "purchasePrice": 0,
+      "coords": {
+        "z": 29.73,
+        "y": -2158.5,
+        "x": 808.86
+      },
+      "rotation": 360.0
+    },
+    {
+      "enabled": true,
+      "id": "ammunation_3",
       "points": [
         {
           "coords": {
-            "x": 1693.57,
+            "z": 34.82,
             "y": 3761.6,
-            "z": 34.82
+            "x": 1693.57
           },
           "rotation": 227.39
         }
       ],
-      "purchasePrice": 0,
-      "rotation": 227.39,
-      "saleListed": false,
-      "sales": [],
-      "salesPaused": false,
-      "stock": {}
-    },
-    {
-      "balance": 0,
-      "blip": {
-        "color": 69,
-        "enabled": true,
-        "scale": 0.8,
-        "sprite": 110
-      },
-      "coords": {
-        "x": -330.29,
-        "y": 6085.54,
-        "z": 31.57
-      },
-      "currencyBalances": {},
-      "enabled": true,
-      "id": "ammunation_4",
       "items": [
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "9mm",
-          "name": "ammo-9",
-          "price": 5
+          "currency": "money",
+          "price": 5,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "ammo-9"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Bat",
-          "name": "WEAPON_BAT",
-          "price": 100
+          "currency": "money",
+          "price": 100,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "WEAPON_BAT"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Knife",
-          "name": "WEAPON_KNIFE",
-          "price": 200
+          "currency": "money",
+          "price": 200,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "WEAPON_KNIFE"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Pistola",
           "name": "WEAPON_PISTOL",
-          "price": 1000
+          "price": 1000,
+          "currency": "money",
+          "enabled": true,
+          "dailyStock": 50,
+          "metadata": {
+            "registered": true
+          }
         }
       ],
-      "label": "Ammunation 4",
-      "managers": [],
-      "owner": "",
-      "ownerName": "",
-      "ownerPhone": "",
+      "label": "Ammunation 3",
+      "saleListed": false,
+      "blip": {
+        "enabled": true,
+        "scale": 0.8,
+        "sprite": 110,
+        "color": 69
+      },
+      "purchasePrice": 0,
+      "coords": {
+        "z": 34.82,
+        "y": 3761.6,
+        "x": 1693.57
+      },
+      "rotation": 227.39
+    },
+    {
+      "enabled": true,
+      "id": "ammunation_4",
       "points": [
         {
           "coords": {
-            "x": -330.29,
+            "z": 31.57,
             "y": 6085.54,
-            "z": 31.57
+            "x": -330.29
           },
           "rotation": 225.0
         }
       ],
-      "purchasePrice": 0,
-      "rotation": 225.0,
-      "saleListed": false,
-      "sales": [],
-      "salesPaused": false,
-      "stock": {}
-    },
-    {
-      "balance": 0,
-      "blip": {
-        "color": 69,
-        "enabled": true,
-        "scale": 0.8,
-        "sprite": 110
-      },
-      "coords": {
-        "x": 252.85,
-        "y": -51.62,
-        "z": 70.0
-      },
-      "currencyBalances": {},
-      "enabled": true,
-      "id": "ammunation_5",
       "items": [
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "9mm",
-          "name": "ammo-9",
-          "price": 5
+          "currency": "money",
+          "price": 5,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "ammo-9"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Bat",
-          "name": "WEAPON_BAT",
-          "price": 100
+          "currency": "money",
+          "price": 100,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "WEAPON_BAT"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Knife",
-          "name": "WEAPON_KNIFE",
-          "price": 200
+          "currency": "money",
+          "price": 200,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "WEAPON_KNIFE"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Pistola",
           "name": "WEAPON_PISTOL",
-          "price": 1000
+          "price": 1000,
+          "currency": "money",
+          "enabled": true,
+          "dailyStock": 50,
+          "metadata": {
+            "registered": true
+          }
         }
       ],
-      "label": "Ammunation 5",
-      "managers": [],
-      "owner": "",
-      "ownerName": "",
-      "ownerPhone": "",
+      "label": "Ammunation 4",
+      "saleListed": false,
+      "blip": {
+        "enabled": true,
+        "scale": 0.8,
+        "sprite": 110,
+        "color": 69
+      },
+      "purchasePrice": 0,
+      "coords": {
+        "z": 31.57,
+        "y": 6085.54,
+        "x": -330.29
+      },
+      "rotation": 225.0
+    },
+    {
+      "enabled": true,
+      "id": "ammunation_5",
       "points": [
         {
           "coords": {
-            "x": 252.85,
+            "z": 70.0,
             "y": -51.62,
-            "z": 70.0
+            "x": 252.85
           },
           "rotation": 70.0
         }
       ],
-      "purchasePrice": 0,
-      "rotation": 70.0,
-      "saleListed": false,
-      "sales": [],
-      "salesPaused": false,
-      "stock": {}
-    },
-    {
-      "balance": 0,
-      "blip": {
-        "color": 69,
-        "enabled": true,
-        "scale": 0.8,
-        "sprite": 110
-      },
-      "coords": {
-        "x": 23.68,
-        "y": -1106.46,
-        "z": 29.91
-      },
-      "currencyBalances": {},
-      "enabled": true,
-      "id": "ammunation_6",
       "items": [
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "9mm",
-          "name": "ammo-9",
-          "price": 5
+          "currency": "money",
+          "price": 5,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "ammo-9"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Bat",
-          "name": "WEAPON_BAT",
-          "price": 100
+          "currency": "money",
+          "price": 100,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "WEAPON_BAT"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Knife",
-          "name": "WEAPON_KNIFE",
-          "price": 200
+          "currency": "money",
+          "price": 200,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "WEAPON_KNIFE"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Pistola",
           "name": "WEAPON_PISTOL",
-          "price": 1000
+          "price": 1000,
+          "currency": "money",
+          "enabled": true,
+          "dailyStock": 50,
+          "metadata": {
+            "registered": true
+          }
         }
       ],
-      "label": "Ammunation 6",
-      "managers": [],
-      "owner": "",
-      "ownerName": "",
-      "ownerPhone": "",
+      "label": "Ammunation 5",
+      "saleListed": false,
+      "blip": {
+        "enabled": true,
+        "scale": 0.8,
+        "sprite": 110,
+        "color": 69
+      },
+      "purchasePrice": 0,
+      "coords": {
+        "z": 70.0,
+        "y": -51.62,
+        "x": 252.85
+      },
+      "rotation": 70.0
+    },
+    {
+      "enabled": true,
+      "id": "ammunation_6",
       "points": [
         {
           "coords": {
-            "x": 23.68,
+            "z": 29.91,
             "y": -1106.46,
-            "z": 29.91
+            "x": 23.68
           },
           "rotation": 160.0
         }
       ],
-      "purchasePrice": 0,
-      "rotation": 160.0,
-      "saleListed": false,
-      "sales": [],
-      "salesPaused": false,
-      "stock": {}
-    },
-    {
-      "balance": 0,
-      "blip": {
-        "color": 69,
-        "enabled": true,
-        "scale": 0.8,
-        "sprite": 110
-      },
-      "coords": {
-        "x": 2566.59,
-        "y": 293.13,
-        "z": 108.85
-      },
-      "currencyBalances": {},
-      "enabled": true,
-      "id": "ammunation_7",
       "items": [
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "9mm",
-          "name": "ammo-9",
-          "price": 5
+          "currency": "money",
+          "price": 5,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "ammo-9"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Bat",
-          "name": "WEAPON_BAT",
-          "price": 100
+          "currency": "money",
+          "price": 100,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "WEAPON_BAT"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Knife",
-          "name": "WEAPON_KNIFE",
-          "price": 200
+          "currency": "money",
+          "price": 200,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "WEAPON_KNIFE"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Pistola",
           "name": "WEAPON_PISTOL",
-          "price": 1000
+          "price": 1000,
+          "currency": "money",
+          "enabled": true,
+          "dailyStock": 50,
+          "metadata": {
+            "registered": true
+          }
         }
       ],
-      "label": "Ammunation 7",
-      "managers": [],
-      "owner": "",
-      "ownerName": "",
-      "ownerPhone": "",
+      "label": "Ammunation 6",
+      "saleListed": false,
+      "blip": {
+        "enabled": true,
+        "scale": 0.8,
+        "sprite": 110,
+        "color": 69
+      },
+      "purchasePrice": 0,
+      "coords": {
+        "z": 29.91,
+        "y": -1106.46,
+        "x": 23.68
+      },
+      "rotation": 160.0
+    },
+    {
+      "enabled": true,
+      "id": "ammunation_7",
       "points": [
         {
           "coords": {
-            "x": 2566.59,
+            "z": 108.85,
             "y": 293.13,
-            "z": 108.85
+            "x": 2566.59
           },
           "rotation": 360.0
         }
       ],
-      "purchasePrice": 0,
-      "rotation": 360.0,
-      "saleListed": false,
-      "sales": [],
-      "salesPaused": false,
-      "stock": {}
-    },
-    {
-      "balance": 0,
-      "blip": {
-        "color": 69,
-        "enabled": true,
-        "scale": 0.8,
-        "sprite": 110
-      },
-      "coords": {
-        "x": -1117.61,
-        "y": 2700.26,
-        "z": 18.67
-      },
-      "currencyBalances": {},
-      "enabled": true,
-      "id": "ammunation_8",
       "items": [
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "9mm",
-          "name": "ammo-9",
-          "price": 5
+          "currency": "money",
+          "price": 5,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "ammo-9"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Bat",
-          "name": "WEAPON_BAT",
-          "price": 100
+          "currency": "money",
+          "price": 100,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "WEAPON_BAT"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Knife",
-          "name": "WEAPON_KNIFE",
-          "price": 200
+          "currency": "money",
+          "price": 200,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "WEAPON_KNIFE"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Pistola",
           "name": "WEAPON_PISTOL",
-          "price": 1000
+          "price": 1000,
+          "currency": "money",
+          "enabled": true,
+          "dailyStock": 50,
+          "metadata": {
+            "registered": true
+          }
         }
       ],
-      "label": "Ammunation 8",
-      "managers": [],
-      "owner": "",
-      "ownerName": "",
-      "ownerPhone": "",
+      "label": "Ammunation 7",
+      "saleListed": false,
+      "blip": {
+        "enabled": true,
+        "scale": 0.8,
+        "sprite": 110,
+        "color": 69
+      },
+      "purchasePrice": 0,
+      "coords": {
+        "z": 108.85,
+        "y": 293.13,
+        "x": 2566.59
+      },
+      "rotation": 360.0
+    },
+    {
+      "enabled": true,
+      "id": "ammunation_8",
       "points": [
         {
           "coords": {
-            "x": -1117.61,
+            "z": 18.67,
             "y": 2700.26,
-            "z": 18.67
+            "x": -1117.61
           },
           "rotation": 221.82
         }
       ],
-      "purchasePrice": 0,
-      "rotation": 221.82,
-      "saleListed": false,
-      "sales": [],
-      "salesPaused": false,
-      "stock": {}
-    },
-    {
-      "balance": 0,
-      "blip": {
-        "color": 69,
-        "enabled": true,
-        "scale": 0.8,
-        "sprite": 110
-      },
-      "coords": {
-        "x": 841.05,
-        "y": -1034.76,
-        "z": 28.31
-      },
-      "currencyBalances": {},
-      "enabled": true,
-      "id": "ammunation_9",
       "items": [
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "9mm",
-          "name": "ammo-9",
-          "price": 5
+          "currency": "money",
+          "price": 5,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "ammo-9"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Bat",
-          "name": "WEAPON_BAT",
-          "price": 100
+          "currency": "money",
+          "price": 100,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "WEAPON_BAT"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Knife",
-          "name": "WEAPON_KNIFE",
-          "price": 200
+          "currency": "money",
+          "price": 200,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "WEAPON_KNIFE"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Pistola",
           "name": "WEAPON_PISTOL",
-          "price": 1000
+          "price": 1000,
+          "currency": "money",
+          "enabled": true,
+          "dailyStock": 50,
+          "metadata": {
+            "registered": true
+          }
         }
       ],
-      "label": "Ammunation 9",
-      "managers": [],
-      "owner": "",
-      "ownerName": "",
-      "ownerPhone": "",
+      "label": "Ammunation 8",
+      "saleListed": false,
+      "blip": {
+        "enabled": true,
+        "scale": 0.8,
+        "sprite": 110,
+        "color": 69
+      },
+      "purchasePrice": 0,
+      "coords": {
+        "z": 18.67,
+        "y": 2700.26,
+        "x": -1117.61
+      },
+      "rotation": 221.82
+    },
+    {
+      "enabled": true,
+      "id": "ammunation_9",
       "points": [
         {
           "coords": {
-            "x": 841.05,
+            "z": 28.31,
             "y": -1034.76,
-            "z": 28.31
+            "x": 841.05
           },
           "rotation": 360.0
         }
       ],
-      "purchasePrice": 0,
-      "rotation": 360.0,
-      "saleListed": false,
-      "sales": [],
-      "salesPaused": false,
-      "stock": {}
-    },
-    {
-      "balance": 0,
-      "blip": {
-        "color": 69,
-        "enabled": true,
-        "scale": 0.8,
-        "sprite": 93
-      },
-      "coords": {
-        "x": 1134.9,
-        "y": -982.34,
-        "z": 46.41
-      },
-      "currencyBalances": {},
-      "enabled": true,
-      "id": "liquor_1",
       "items": [
         {
+          "label": "9mm",
           "currency": "money",
-          "dailyStock": 50,
+          "price": 5,
           "enabled": true,
-          "label": "Burger",
-          "name": "burger",
-          "price": 55
+          "dailyStock": 50,
+          "name": "ammo-9"
         },
         {
+          "label": "Bat",
           "currency": "money",
-          "dailyStock": 50,
+          "price": 100,
           "enabled": true,
-          "label": "Water",
-          "name": "water",
-          "price": 10
+          "dailyStock": 50,
+          "name": "WEAPON_BAT"
         },
         {
+          "label": "Knife",
           "currency": "money",
-          "dailyStock": 50,
+          "price": 200,
           "enabled": true,
-          "label": "cola",
-          "name": "cola",
-          "price": 10
+          "dailyStock": 50,
+          "name": "WEAPON_KNIFE"
+        },
+        {
+          "label": "Pistola",
+          "name": "WEAPON_PISTOL",
+          "price": 1000,
+          "currency": "money",
+          "enabled": true,
+          "dailyStock": 50,
+          "metadata": {
+            "registered": true
+          }
         }
       ],
+      "label": "Ammunation 9",
+      "saleListed": false,
+      "blip": {
+        "enabled": true,
+        "scale": 0.8,
+        "sprite": 110,
+        "color": 69
+      },
+      "purchasePrice": 0,
+      "coords": {
+        "z": 28.31,
+        "y": -1034.76,
+        "x": 841.05
+      },
+      "rotation": 360.0
+    },
+    {
+      "enabled": true,
+      "id": "liquor_1",
       "label": "Liquor Store 1",
-      "managers": [],
-      "owner": "",
-      "ownerName": "",
-      "ownerPhone": "",
+      "saleListed": true,
+      "purchasePrice": 25000,
+      "coords": {
+        "z": 46.41,
+        "y": -982.34,
+        "x": 1134.9
+      },
+      "rotation": 96.0,
+      "items": [
+        {
+          "label": "Burger",
+          "currency": "money",
+          "price": 55,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "burger"
+        },
+        {
+          "label": "Water",
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "water"
+        },
+        {
+          "label": "cola",
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "cola"
+        }
+      ],
+      "blip": {
+        "enabled": true,
+        "scale": 0.8,
+        "sprite": 93,
+        "color": 69
+      },
       "points": [
         {
           "coords": {
-            "x": 1134.9,
+            "z": 46.41,
             "y": -982.34,
-            "z": 46.41
+            "x": 1134.9
           },
           "rotation": 96.0
         }
       ],
-      "purchasePrice": 25000,
-      "rotation": 96.0,
-      "saleListed": false,
-      "sales": [],
-      "salesPaused": false,
-      "stock": {},
       "targetLabel": "Liquor Store"
     },
     {
-      "balance": 0,
-      "blip": {
-        "color": 69,
-        "enabled": true,
-        "scale": 0.8,
-        "sprite": 93
-      },
-      "coords": {
-        "x": -1222.33,
-        "y": -907.82,
-        "z": 12.43
-      },
-      "currencyBalances": {},
       "enabled": true,
       "id": "liquor_2",
+      "label": "Liquor Store 2",
+      "saleListed": false,
+      "purchasePrice": 10000,
+      "coords": {
+        "z": 12.43,
+        "y": -907.82,
+        "x": -1222.33
+      },
+      "rotation": 32.7,
       "items": [
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Burger",
-          "name": "burger",
-          "price": 15
+          "currency": "money",
+          "price": 15,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "burger"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Water",
-          "name": "water",
-          "price": 50
+          "currency": "money",
+          "price": 50,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "water"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "cola",
-          "name": "cola",
-          "price": 10
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "cola"
         }
       ],
-      "label": "Liquor Store 2",
-      "managers": [],
-      "owner": "",
-      "ownerName": "",
-      "ownerPhone": "",
+      "blip": {
+        "enabled": true,
+        "scale": 0.8,
+        "sprite": 93,
+        "color": 69
+      },
       "points": [
         {
           "coords": {
-            "x": -1222.33,
+            "z": 12.43,
             "y": -907.82,
-            "z": 12.43
+            "x": -1222.33
           },
           "rotation": 32.7
         }
       ],
-      "purchasePrice": 10000,
-      "rotation": 32.7,
-      "saleListed": false,
-      "sales": [],
-      "salesPaused": false,
-      "stock": {},
       "targetLabel": "Compra Neguin"
     },
     {
-      "balance": 0,
-      "blip": {
-        "color": 69,
-        "enabled": true,
-        "scale": 0.8,
-        "sprite": 93
-      },
-      "coords": {
-        "x": -1486.67,
-        "y": -378.46,
-        "z": 40.26
-      },
-      "currencyBalances": {},
       "enabled": true,
       "id": "liquor_3",
-      "items": [
-        {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
-          "label": "Burger",
-          "name": "burger",
-          "price": 15
-        },
-        {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
-          "label": "Water",
-          "name": "water",
-          "price": 10
-        },
-        {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
-          "label": "cola",
-          "name": "cola",
-          "price": 10
-        }
-      ],
-      "label": "Liquor Store 3",
-      "managers": [],
-      "owner": "",
-      "ownerName": "",
-      "ownerPhone": "",
       "points": [
         {
           "coords": {
-            "x": -1486.67,
+            "z": 40.26,
             "y": -378.46,
-            "z": 40.26
+            "x": -1486.67
           },
           "rotation": 133.77
         }
       ],
-      "purchasePrice": 0,
-      "rotation": 133.77,
-      "saleListed": false,
-      "sales": [],
-      "salesPaused": false,
-      "stock": {}
-    },
-    {
-      "balance": 0,
-      "blip": {
-        "color": 69,
-        "enabled": true,
-        "scale": 0.8,
-        "sprite": 93
-      },
-      "coords": {
-        "x": -2967.0,
-        "y": 390.9,
-        "z": 15.14
-      },
-      "currencyBalances": {},
-      "enabled": true,
-      "id": "liquor_4",
       "items": [
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Burger",
-          "name": "burger",
-          "price": 15
+          "currency": "money",
+          "price": 15,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "burger"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Water",
-          "name": "water",
-          "price": 10
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "water"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "cola",
-          "name": "cola",
-          "price": 10
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "cola"
         }
       ],
-      "label": "Liquor Store 4",
-      "managers": [],
-      "owner": "",
-      "ownerName": "",
-      "ownerPhone": "",
+      "label": "Liquor Store 3",
+      "saleListed": false,
+      "blip": {
+        "enabled": true,
+        "scale": 0.8,
+        "sprite": 93,
+        "color": 69
+      },
+      "purchasePrice": 0,
+      "coords": {
+        "z": 40.26,
+        "y": -378.46,
+        "x": -1486.67
+      },
+      "rotation": 133.77
+    },
+    {
+      "enabled": true,
+      "id": "liquor_4",
       "points": [
         {
           "coords": {
-            "x": -2967.0,
+            "z": 15.14,
             "y": 390.9,
-            "z": 15.14
+            "x": -2967.0
           },
           "rotation": 85.23
         }
       ],
-      "purchasePrice": 0,
-      "rotation": 85.23,
-      "saleListed": false,
-      "sales": [],
-      "salesPaused": false,
-      "stock": {}
-    },
-    {
-      "balance": 0,
-      "blip": {
-        "color": 69,
-        "enabled": true,
-        "scale": 0.8,
-        "sprite": 93
-      },
-      "coords": {
-        "x": 1165.95,
-        "y": 2710.2,
-        "z": 38.26
-      },
-      "currencyBalances": {},
-      "enabled": true,
-      "id": "liquor_5",
       "items": [
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Burger",
-          "name": "burger",
-          "price": 15
+          "currency": "money",
+          "price": 15,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "burger"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Water",
-          "name": "water",
-          "price": 10
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "water"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "cola",
-          "name": "cola",
-          "price": 10
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "cola"
         }
       ],
-      "label": "Liquor Store 5",
-      "managers": [],
-      "owner": "",
-      "ownerName": "",
-      "ownerPhone": "",
+      "label": "Liquor Store 4",
+      "saleListed": false,
+      "blip": {
+        "enabled": true,
+        "scale": 0.8,
+        "sprite": 93,
+        "color": 69
+      },
+      "purchasePrice": 0,
+      "coords": {
+        "z": 15.14,
+        "y": 390.9,
+        "x": -2967.0
+      },
+      "rotation": 85.23
+    },
+    {
+      "enabled": true,
+      "id": "liquor_5",
       "points": [
         {
           "coords": {
-            "x": 1165.95,
+            "z": 38.26,
             "y": 2710.2,
-            "z": 38.26
+            "x": 1165.95
           },
           "rotation": 178.84
         }
       ],
-      "purchasePrice": 0,
-      "rotation": 178.84,
-      "saleListed": false,
-      "sales": [],
-      "salesPaused": false,
-      "stock": {}
-    },
-    {
-      "balance": 0,
-      "blip": {
-        "color": 69,
-        "enabled": true,
-        "scale": 0.8,
-        "sprite": 93
-      },
-      "coords": {
-        "x": 1393.0,
-        "y": 3605.95,
-        "z": 35.11
-      },
-      "currencyBalances": {},
-      "enabled": true,
-      "id": "liquor_6",
       "items": [
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Burger",
-          "name": "burger",
-          "price": 15
+          "currency": "money",
+          "price": 15,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "burger"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Water",
-          "name": "water",
-          "price": 10
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "water"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "cola",
-          "name": "cola",
-          "price": 10
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "cola"
         }
       ],
-      "label": "Liquor Store 6",
-      "managers": [],
-      "owner": "",
-      "ownerName": "",
-      "ownerPhone": "",
+      "label": "Liquor Store 5",
+      "saleListed": false,
+      "blip": {
+        "enabled": true,
+        "scale": 0.8,
+        "sprite": 93,
+        "color": 69
+      },
+      "purchasePrice": 0,
+      "coords": {
+        "z": 38.26,
+        "y": 2710.2,
+        "x": 1165.95
+      },
+      "rotation": 178.84
+    },
+    {
+      "enabled": true,
+      "id": "liquor_6",
       "points": [
         {
           "coords": {
-            "x": 1393.0,
+            "z": 35.11,
             "y": 3605.95,
-            "z": 35.11
+            "x": 1393.0
           },
           "rotation": 200.0
         }
       ],
-      "purchasePrice": 0,
-      "rotation": 200.0,
+      "items": [
+        {
+          "label": "Burger",
+          "currency": "money",
+          "price": 15,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "burger"
+        },
+        {
+          "label": "Water",
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "water"
+        },
+        {
+          "label": "cola",
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "cola"
+        }
+      ],
+      "label": "Liquor Store 6",
       "saleListed": false,
-      "sales": [],
-      "salesPaused": false,
-      "stock": {}
-    },
-    {
-      "balance": 0,
       "blip": {
-        "color": 69,
         "enabled": true,
         "scale": 0.8,
-        "sprite": 403
+        "sprite": 93,
+        "color": 69
       },
+      "purchasePrice": 0,
       "coords": {
-        "x": 306.3687,
-        "y": -601.5139,
-        "z": 43.28406
+        "z": 35.11,
+        "y": 3605.95,
+        "x": 1393.0
       },
-      "currencyBalances": {},
+      "rotation": 200.0
+    },
+    {
       "enabled": true,
+      "id": "medicine_1",
+      "label": "Medicine Cabinet 1",
+      "saleListed": false,
+      "purchasePrice": 0,
       "groups": {
         "ambulance": 0
       },
-      "id": "medicine_1",
+      "rotation": 0.0,
       "items": [
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Bandage",
-          "name": "bandage",
-          "price": 5
+          "currency": "money",
+          "price": 5,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "bandage"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "medikit",
-          "name": "medikit",
-          "price": 26
+          "currency": "money",
+          "price": 26,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "medikit"
         }
       ],
-      "label": "Medicine Cabinet 1",
-      "managers": [],
-      "owner": "",
-      "ownerName": "",
-      "ownerPhone": "",
+      "blip": {
+        "enabled": true,
+        "scale": 0.8,
+        "sprite": 403,
+        "color": 69
+      },
+      "coords": {
+        "z": 43.28406,
+        "y": -601.5139,
+        "x": 306.3687
+      },
       "points": [
         {
           "coords": {
-            "x": 306.3687,
+            "z": 43.28406,
             "y": -601.5139,
-            "z": 43.28406
+            "x": 306.3687
           },
           "rotation": 0.0
         }
-      ],
-      "purchasePrice": 0,
-      "rotation": 0.0,
-      "saleListed": false,
-      "sales": [],
-      "salesPaused": false,
-      "stock": {}
+      ]
     },
     {
-      "balance": 0,
-      "blip": {
-        "color": 69,
-        "enabled": true,
-        "scale": 0.8,
-        "sprite": 59
-      },
-      "coords": {
-        "x": 25.286,
-        "y": -1347.325,
-        "z": 29.493
-      },
-      "currencyBalances": {},
       "enabled": true,
       "id": "general_1",
-      "items": [
-        {
-          "currency": "money",
-          "dailyStock": 18,
-          "enabled": true,
-          "label": "Burger",
-          "name": "burger",
-          "price": 13
-        },
-        {
-          "currency": "money",
-          "dailyStock": 12,
-          "enabled": true,
-          "label": "Water",
-          "name": "water",
-          "price": 2
-        },
-        {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
-          "label": "cola",
-          "name": "cola",
-          "price": 10
-        }
-      ],
-      "label": "Shop 1",
-      "managers": [],
-      "owner": "",
-      "ownerName": "",
-      "ownerPhone": "",
       "points": [
         {
           "coords": {
-            "x": 25.286,
+            "z": 29.493,
             "y": -1347.325,
-            "z": 29.493
+            "x": 25.286
           },
           "rotation": 153.05
         }
       ],
-      "purchasePrice": 0,
-      "rotation": 153.05,
-      "saleListed": false,
-      "sales": [],
-      "salesPaused": false,
-      "stock": {}
-    },
-    {
-      "balance": 0,
-      "blip": {
-        "color": 69,
-        "enabled": true,
-        "scale": 0.8,
-        "sprite": 59
-      },
-      "coords": {
-        "x": 373.381,
-        "y": 326.2,
-        "z": 103.562
-      },
-      "currencyBalances": {},
-      "enabled": true,
-      "id": "general_10",
       "items": [
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Burger",
-          "name": "burger",
-          "price": 10
+          "currency": "money",
+          "price": 13,
+          "enabled": true,
+          "dailyStock": 18,
+          "name": "burger"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Water",
-          "name": "water",
-          "price": 10
+          "currency": "money",
+          "price": 2,
+          "enabled": true,
+          "dailyStock": 12,
+          "name": "water"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "cola",
-          "name": "cola",
-          "price": 10
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "cola"
         }
       ],
-      "label": "Shop 10",
-      "managers": [],
-      "owner": "",
-      "ownerName": "",
-      "ownerPhone": "",
+      "label": "Shop 1",
+      "saleListed": false,
+      "blip": {
+        "enabled": true,
+        "scale": 0.8,
+        "sprite": 59,
+        "color": 69
+      },
+      "purchasePrice": 0,
+      "coords": {
+        "z": 29.493,
+        "y": -1347.325,
+        "x": 25.286
+      },
+      "rotation": 153.05
+    },
+    {
+      "enabled": true,
+      "id": "general_10",
       "points": [
         {
           "coords": {
-            "x": 373.381,
+            "z": 103.562,
             "y": 326.2,
-            "z": 103.562
+            "x": 373.381
           },
           "rotation": 232.12
         }
       ],
-      "purchasePrice": 0,
-      "rotation": 232.12,
-      "saleListed": false,
-      "sales": [],
-      "salesPaused": false,
-      "stock": {}
-    },
-    {
-      "balance": 0,
-      "blip": {
-        "color": 69,
-        "enabled": true,
-        "scale": 0.8,
-        "sprite": 59
-      },
-      "coords": {
-        "x": -3039.18,
-        "y": 585.13,
-        "z": 7.91
-      },
-      "currencyBalances": {},
-      "enabled": true,
-      "id": "general_2",
       "items": [
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Burger",
-          "name": "burger",
-          "price": 10
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "burger"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Water",
-          "name": "water",
-          "price": 10
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "water"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "cola",
-          "name": "cola",
-          "price": 10
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "cola"
         }
       ],
-      "label": "Shop 2",
-      "managers": [],
-      "owner": "",
-      "ownerName": "",
-      "ownerPhone": "",
+      "label": "Shop 10",
+      "saleListed": false,
+      "blip": {
+        "enabled": true,
+        "scale": 0.8,
+        "sprite": 59,
+        "color": 69
+      },
+      "purchasePrice": 0,
+      "coords": {
+        "z": 103.562,
+        "y": 326.2,
+        "x": 373.381
+      },
+      "rotation": 232.12
+    },
+    {
+      "enabled": true,
+      "id": "general_2",
       "points": [
         {
           "coords": {
-            "x": -3039.18,
+            "z": 7.91,
             "y": 585.13,
-            "z": 7.91
+            "x": -3039.18
           },
           "rotation": 15.0
         }
       ],
-      "purchasePrice": 0,
-      "rotation": 15.0,
-      "saleListed": false,
-      "sales": [],
-      "salesPaused": false,
-      "stock": {}
-    },
-    {
-      "balance": 0,
-      "blip": {
-        "color": 69,
-        "enabled": true,
-        "scale": 0.8,
-        "sprite": 59
-      },
-      "coords": {
-        "x": -3242.2,
-        "y": 1000.58,
-        "z": 12.83
-      },
-      "currencyBalances": {},
-      "enabled": true,
-      "id": "general_3",
       "items": [
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Burger",
-          "name": "burger",
-          "price": 10
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "burger"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Water",
-          "name": "water",
-          "price": 10
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "water"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "cola",
-          "name": "cola",
-          "price": 10
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "cola"
         }
       ],
-      "label": "Shop 3",
-      "managers": [],
-      "owner": "",
-      "ownerName": "",
-      "ownerPhone": "",
+      "label": "Shop 2",
+      "saleListed": false,
+      "blip": {
+        "enabled": true,
+        "scale": 0.8,
+        "sprite": 59,
+        "color": 69
+      },
+      "purchasePrice": 0,
+      "coords": {
+        "z": 7.91,
+        "y": 585.13,
+        "x": -3039.18
+      },
+      "rotation": 15.0
+    },
+    {
+      "enabled": true,
+      "id": "general_3",
       "points": [
         {
           "coords": {
-            "x": -3242.2,
+            "z": 12.83,
             "y": 1000.58,
-            "z": 12.83
+            "x": -3242.2
           },
           "rotation": 175.0
         }
       ],
-      "purchasePrice": 0,
-      "rotation": 175.0,
-      "saleListed": false,
-      "sales": [],
-      "salesPaused": false,
-      "stock": {}
-    },
-    {
-      "balance": 0,
-      "blip": {
-        "color": 69,
-        "enabled": true,
-        "scale": 0.8,
-        "sprite": 59
-      },
-      "coords": {
-        "x": 1728.39,
-        "y": 6414.95,
-        "z": 35.04
-      },
-      "currencyBalances": {},
-      "enabled": true,
-      "id": "general_4",
       "items": [
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Burger",
-          "name": "burger",
-          "price": 10
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "burger"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Water",
-          "name": "water",
-          "price": 10
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "water"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "cola",
-          "name": "cola",
-          "price": 10
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "cola"
         }
       ],
-      "label": "Shop 4",
-      "managers": [],
-      "owner": "",
-      "ownerName": "",
-      "ownerPhone": "",
+      "label": "Shop 3",
+      "saleListed": false,
+      "blip": {
+        "enabled": true,
+        "scale": 0.8,
+        "sprite": 59,
+        "color": 69
+      },
+      "purchasePrice": 0,
+      "coords": {
+        "z": 12.83,
+        "y": 1000.58,
+        "x": -3242.2
+      },
+      "rotation": 175.0
+    },
+    {
+      "enabled": true,
+      "id": "general_4",
       "points": [
         {
           "coords": {
-            "x": 1728.39,
+            "z": 35.04,
             "y": 6414.95,
-            "z": 35.04
+            "x": 1728.39
           },
           "rotation": 65.0
         }
       ],
-      "purchasePrice": 0,
-      "rotation": 65.0,
-      "saleListed": false,
-      "sales": [],
-      "salesPaused": false,
-      "stock": {}
-    },
-    {
-      "balance": 0,
-      "blip": {
-        "color": 69,
-        "enabled": true,
-        "scale": 0.8,
-        "sprite": 59
-      },
-      "coords": {
-        "x": 1698.37,
-        "y": 4923.43,
-        "z": 42.06
-      },
-      "currencyBalances": {},
-      "enabled": true,
-      "id": "general_5",
       "items": [
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Burger",
-          "name": "burger",
-          "price": 10
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "burger"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Water",
-          "name": "water",
-          "price": 10
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "water"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "cola",
-          "name": "cola",
-          "price": 10
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "cola"
         }
       ],
-      "label": "Shop 5",
-      "managers": [],
-      "owner": "",
-      "ownerName": "",
-      "ownerPhone": "",
+      "label": "Shop 4",
+      "saleListed": false,
+      "blip": {
+        "enabled": true,
+        "scale": 0.8,
+        "sprite": 59,
+        "color": 69
+      },
+      "purchasePrice": 0,
+      "coords": {
+        "z": 35.04,
+        "y": 6414.95,
+        "x": 1728.39
+      },
+      "rotation": 65.0
+    },
+    {
+      "enabled": true,
+      "id": "general_5",
       "points": [
         {
           "coords": {
-            "x": 1698.37,
+            "z": 42.06,
             "y": 4923.43,
-            "z": 42.06
+            "x": 1698.37
           },
           "rotation": 235.0
         }
       ],
-      "purchasePrice": 0,
-      "rotation": 235.0,
-      "saleListed": false,
-      "sales": [],
-      "salesPaused": false,
-      "stock": {}
-    },
-    {
-      "balance": 0,
-      "blip": {
-        "color": 69,
-        "enabled": true,
-        "scale": 0.8,
-        "sprite": 59
-      },
-      "coords": {
-        "x": 1960.54,
-        "y": 3740.28,
-        "z": 32.34
-      },
-      "currencyBalances": {},
-      "enabled": true,
-      "id": "general_6",
       "items": [
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Burger",
-          "name": "burger",
-          "price": 10
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "burger"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Water",
-          "name": "water",
-          "price": 10
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "water"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "cola",
-          "name": "cola",
-          "price": 10
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "cola"
         }
       ],
-      "label": "Shop 6",
-      "managers": [],
-      "owner": "",
-      "ownerName": "",
-      "ownerPhone": "",
+      "label": "Shop 5",
+      "saleListed": false,
+      "blip": {
+        "enabled": true,
+        "scale": 0.8,
+        "sprite": 59,
+        "color": 69
+      },
+      "purchasePrice": 0,
+      "coords": {
+        "z": 42.06,
+        "y": 4923.43,
+        "x": 1698.37
+      },
+      "rotation": 235.0
+    },
+    {
+      "enabled": true,
+      "id": "general_6",
       "points": [
         {
           "coords": {
-            "x": 1960.54,
+            "z": 32.34,
             "y": 3740.28,
-            "z": 32.34
+            "x": 1960.54
           },
           "rotation": 120.0
         }
       ],
-      "purchasePrice": 0,
-      "rotation": 120.0,
-      "saleListed": false,
-      "sales": [],
-      "salesPaused": false,
-      "stock": {}
-    },
-    {
-      "balance": 0,
-      "blip": {
-        "color": 69,
-        "enabled": true,
-        "scale": 0.8,
-        "sprite": 59
-      },
-      "coords": {
-        "x": 548.5,
-        "y": 2671.25,
-        "z": 42.16
-      },
-      "currencyBalances": {},
-      "enabled": true,
-      "id": "general_7",
       "items": [
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Burger",
-          "name": "burger",
-          "price": 10
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "burger"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Water",
-          "name": "water",
-          "price": 10
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "water"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "cola",
-          "name": "cola",
-          "price": 10
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "cola"
         }
       ],
+      "label": "Shop 6",
+      "saleListed": false,
+      "blip": {
+        "enabled": true,
+        "scale": 0.8,
+        "sprite": 59,
+        "color": 69
+      },
+      "purchasePrice": 0,
+      "coords": {
+        "z": 32.34,
+        "y": 3740.28,
+        "x": 1960.54
+      },
+      "rotation": 120.0
+    },
+    {
+      "enabled": true,
+      "id": "general_7",
       "label": "Shop 7",
-      "managers": [],
-      "owner": "",
-      "ownerName": "",
-      "ownerPhone": "",
+      "saleListed": false,
+      "purchasePrice": 5000,
+      "coords": {
+        "z": 42.16,
+        "y": 2671.25,
+        "x": 548.5
+      },
+      "rotation": 10.0,
+      "items": [
+        {
+          "label": "Burger",
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "burger"
+        },
+        {
+          "label": "Water",
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "water"
+        },
+        {
+          "label": "cola",
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "cola"
+        }
+      ],
+      "blip": {
+        "enabled": true,
+        "scale": 0.8,
+        "sprite": 59,
+        "color": 69
+      },
       "points": [
         {
           "coords": {
-            "x": 548.5,
+            "z": 42.16,
             "y": 2671.25,
-            "z": 42.16
+            "x": 548.5
           },
           "rotation": 10.0
         }
       ],
-      "purchasePrice": 5000,
-      "rotation": 10.0,
-      "saleListed": false,
-      "sales": [],
-      "salesPaused": false,
-      "stock": {},
       "targetLabel": ""
     },
     {
-      "balance": 0,
-      "blip": {
-        "color": 69,
-        "enabled": true,
-        "scale": 0.8,
-        "sprite": 59
-      },
-      "coords": {
-        "x": 2678.29,
-        "y": 3279.94,
-        "z": 55.24
-      },
-      "currencyBalances": {},
       "enabled": true,
       "id": "general_8",
-      "items": [
-        {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
-          "label": "Burger",
-          "name": "burger",
-          "price": 10
-        },
-        {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
-          "label": "Water",
-          "name": "water",
-          "price": 10
-        },
-        {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
-          "label": "cola",
-          "name": "cola",
-          "price": 10
-        }
-      ],
-      "label": "Shop 8",
-      "managers": [],
-      "owner": "",
-      "ownerName": "",
-      "ownerPhone": "",
       "points": [
         {
           "coords": {
-            "x": 2678.29,
+            "z": 55.24,
             "y": 3279.94,
-            "z": 55.24
+            "x": 2678.29
           },
           "rotation": 330.0
         }
       ],
-      "purchasePrice": 0,
-      "rotation": 330.0,
-      "saleListed": false,
-      "sales": [],
-      "salesPaused": false,
-      "stock": {}
-    },
-    {
-      "balance": 0,
-      "blip": {
-        "color": 69,
-        "enabled": true,
-        "scale": 0.8,
-        "sprite": 59
-      },
-      "coords": {
-        "x": 2557.245,
-        "y": 381.57,
-        "z": 108.628
-      },
-      "currencyBalances": {},
-      "enabled": true,
-      "id": "general_9",
       "items": [
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Burger",
-          "name": "burger",
-          "price": 10
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "burger"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "Water",
-          "name": "water",
-          "price": 10
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "water"
         },
         {
-          "currency": "money",
-          "dailyStock": 50,
-          "enabled": true,
           "label": "cola",
-          "name": "cola",
-          "price": 10
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "cola"
         }
       ],
-      "label": "Shop 9",
-      "managers": [],
-      "owner": "",
-      "ownerName": "",
-      "ownerPhone": "",
+      "label": "Shop 8",
+      "saleListed": false,
+      "blip": {
+        "enabled": true,
+        "scale": 0.8,
+        "sprite": 59,
+        "color": 69
+      },
+      "purchasePrice": 0,
+      "coords": {
+        "z": 55.24,
+        "y": 3279.94,
+        "x": 2678.29
+      },
+      "rotation": 330.0
+    },
+    {
+      "enabled": true,
+      "id": "general_9",
       "points": [
         {
           "coords": {
-            "x": 2557.245,
+            "z": 108.628,
             "y": 381.57,
-            "z": 108.628
+            "x": 2557.245
           },
           "rotation": 191.97
         }
       ],
-      "purchasePrice": 0,
-      "rotation": 191.97,
-      "saleListed": false,
-      "sales": [],
-      "salesPaused": false,
-      "stock": {}
-    },
-    {
-      "balance": 0,
-      "blip": {
-        "color": 69,
-        "enabled": true,
-        "scale": 0.8,
-        "sprite": 402
-      },
-      "coords": {
-        "x": 2746.8,
-        "y": 3473.13,
-        "z": 55.67
-      },
-      "currencyBalances": {},
-      "enabled": true,
-      "id": "youtool_1",
       "items": [
         {
+          "label": "Burger",
           "currency": "money",
-          "dailyStock": 50,
+          "price": 10,
           "enabled": true,
-          "label": "Lockpick",
-          "name": "lockpick",
-          "price": 10
+          "dailyStock": 50,
+          "name": "burger"
         },
         {
+          "label": "Water",
           "currency": "money",
-          "dailyStock": 10,
+          "price": 10,
           "enabled": true,
-          "label": "Tablet do Crime",
-          "name": "illegal_tablet",
-          "price": 50000
+          "dailyStock": 50,
+          "name": "water"
+        },
+        {
+          "label": "cola",
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "cola"
         }
       ],
-      "label": "YouTool 1",
-      "managers": [],
-      "owner": "",
-      "ownerName": "",
-      "ownerPhone": "",
+      "label": "Shop 9",
+      "saleListed": false,
+      "blip": {
+        "enabled": true,
+        "scale": 0.8,
+        "sprite": 59,
+        "color": 69
+      },
+      "purchasePrice": 0,
+      "coords": {
+        "z": 108.628,
+        "y": 381.57,
+        "x": 2557.245
+      },
+      "rotation": 191.97
+    },
+    {
+      "enabled": true,
+      "id": "youtool_1",
       "points": [
         {
           "coords": {
-            "x": 2746.8,
+            "z": 55.67,
             "y": 3473.13,
-            "z": 55.67
+            "x": 2746.8
           },
           "rotation": 65.0
         }
       ],
-      "purchasePrice": 0,
-      "rotation": 65.0,
+      "items": [
+        {
+          "label": "Lockpick",
+          "currency": "money",
+          "price": 10,
+          "enabled": true,
+          "dailyStock": 50,
+          "name": "lockpick"
+        },
+        {
+          "label": "Tablet do Crime",
+          "currency": "money",
+          "price": 50000,
+          "enabled": true,
+          "dailyStock": 10,
+          "name": "illegal_tablet"
+        }
+      ],
+      "label": "YouTool 1",
       "saleListed": false,
-      "sales": [],
-      "salesPaused": false,
-      "stock": {}
+      "blip": {
+        "enabled": true,
+        "scale": 0.8,
+        "sprite": 402,
+        "color": 69
+      },
+      "purchasePrice": 0,
+      "coords": {
+        "z": 55.67,
+        "y": 3473.13,
+        "x": 2746.8
+      },
+      "rotation": 65.0
     }
-  ]
+  ],
+  "revision": 86759
 }

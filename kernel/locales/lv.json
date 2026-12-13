@@ -41,7 +41,7 @@
         "checking_whitelisted": "Sveiks %s. Mēs pārbaudam jūsu pabalstu.",
         "exploit_banned": "Jūs esat banots par cheatošanu, vairāk informācijas discord serverī: %s",
         "exploit_dropped": "Jūs tikāt izkikots par eksplotāciju",
-        "multichar_title": "Qbox vairāki tēli",
+        "multichar_title": "Forge vairāki tēli",
         "multichar_new_character": "Jauns tēls #%s",
         "char_male": "Vīrietis",
         "char_female": "Sieviete",

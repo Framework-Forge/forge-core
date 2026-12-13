@@ -45,17 +45,26 @@ return function(p)
   return{generation=profile.Generation,phase=phase,stage=barrier and barrier.stage or 0,ingressOpen=barrier and barrier.ingressOpen==true or false,
    coreStarted=started,attempts=attempts,error=problem,waitingFor=waitingFor}
  end
- local function onConsumerStarted(name)
-  if phase~='running'or not restartable[name]or not current()or e.GetInvokingResource()~=nil then return end
+ local function connectConsumer(name)
+  if phase~='running'or not restartable[name]or not current()then return end
   local spec=profile.Get(name,side)
   local publication=candidate.Activation and candidate.Activation.Publication
   if not spec or not publication then return end
+  local lateSpec
+  if name=='forge-gym'then
+   lateSpec={instance=spec.instance,describe=function()
+    return control.Call(name,'Describe',profile.Generation,spec.instance)
+   end}
+  end
   local ok,attached,why=pcall(publication.ReattachConsumer,name,function()
    return control.Call(name,'Attach',profile.Generation,spec.instance)
-  end)
+  end,lateSpec)
   if not ok or attached~=true then
    e.print(('[forge-core] Falha ao reconectar %s (%s): %s'):format(name,side,tostring(ok and why or attached)))
   end
+ end
+ local function onConsumerStarted(name)
+  if e.GetInvokingResource()==nil then connectConsumer(name) end
  end
  function api.Run()
   if phase~='allocated'or not current()then return false end;phase='waiting';assert(tasks.Open())
@@ -79,7 +88,7 @@ return function(p)
      if p.createPosture then
       posture=p.createPosture(e,assert(e.PRCore.forgeOwnedCallbacks),assert(candidate.GetPreparedEntry()));assert(posture.Start())
      end
-     phase='running';publishState(api.Status());e.print(('[forge-core] InicializaÃ§Ã£o concluÃ­da (%s).'):format(profile.Generation));return
+     phase='running';publishState(api.Status());if e.GetResourceState('forge-gym')=='started'then connectConsumer('forge-gym')end;e.print(('[forge-core] InicializaÃ§Ã£o concluÃ­da (%s).'):format(profile.Generation));return
     end
     local co=candidate.Coordinator
     if type(why)=='table'and why.accepted==false then

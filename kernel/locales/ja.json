@@ -41,7 +41,7 @@
         "checking_whitelisted": "こんにちは %s さん。ホワイトリストを確認しています。",
         "exploit_banned": "チート行為によりBANされました。詳細は Discord を確認してください: %s",
         "exploit_dropped": "不正行為によりキックされました",
-        "multichar_title": "Qbox マルチキャラクター",
+        "multichar_title": "Forge マルチキャラクター",
         "multichar_new_character": "新しいキャラクター #%s",
         "char_male": "男性",
         "char_female": "女性",
